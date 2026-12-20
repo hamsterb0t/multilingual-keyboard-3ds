@@ -1,0 +1,13 @@
+build/
+dist/
+__pycache__/
+*.elf
+*.map
+*.3dsx
+*.smdh
+*.lst
+*.exe
+*.o
+ime/dict/
+tests/host*/test_*
+!tests/host*/test_*.c
