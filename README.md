@@ -1,10 +1,10 @@
-[English](docs/tutorial/en.md) · [한국어](docs/tutorial/ko.md) · [日本語](docs/tutorial/ja.md) · [简体中文](docs/tutorial/zh_cn.md) · [繁體中文](docs/tutorial/zh_tw.md) · [Français](docs/tutorial/fr.md) · [Deutsch](docs/tutorial/de.md) · [Italiano](docs/tutorial/it.md) · [Español](docs/tutorial/es.md) · [Português](docs/tutorial/pt.md) · [Nederlands](docs/tutorial/nl.md) · [Русский](docs/tutorial/ru.md)
+**English** · [한국어](docs/readme/ko.md) · [日本語](docs/readme/ja.md) · [简体中文](docs/readme/zh_cn.md) · [繁體中文](docs/readme/zh_tw.md) · [Français](docs/readme/fr.md) · [Deutsch](docs/readme/de.md) · [Italiano](docs/readme/it.md) · [Español](docs/readme/es.md) · [Português](docs/readme/pt.md) · [Nederlands](docs/readme/nl.md) · [Русский](docs/readme/ru.md)
 
 # Multilingual Keyboard for Nintendo 3DS
 
 Replaces the on-screen keyboard of the 3DS with one that looks the same but types many more languages, in games, the HOME Menu, System Settings and the browser.
 
-The links at the top open a step-by-step guide in your language.
+**[Step-by-step guide](docs/tutorial/en.md)**: how to install and use it, with pictures.
 
 | Korean | Japanese | Chinese |
 |---|---|---|
@@ -52,9 +52,9 @@ The keyboard reads the pictures, sounds and letters of the original keyboard fro
 
 ## How it works
 
-How our program takes the place of the original keyboard, how it uses the pictures in your console, and how keys become text in each language:
+How our program takes the place of the original keyboard, how it uses the pictures in your console, and how keys become text in each language.
 
-[English](docs/how-it-works/en.md) · [한국어](docs/how-it-works/ko.md) · [日本語](docs/how-it-works/ja.md) · [简体中文](docs/how-it-works/zh_cn.md) · [繁體中文](docs/how-it-works/zh_tw.md) · [Français](docs/how-it-works/fr.md) · [Deutsch](docs/how-it-works/de.md) · [Italiano](docs/how-it-works/it.md) · [Español](docs/how-it-works/es.md) · [Português](docs/how-it-works/pt.md) · [Nederlands](docs/how-it-works/nl.md) · [Русский](docs/how-it-works/ru.md)
+**[Read how it works](docs/how-it-works/en.md)**
 
 ## For developers
 
