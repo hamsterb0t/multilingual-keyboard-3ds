@@ -12,6 +12,10 @@
 | **러시아어** | **한국어, 천지인** | **기호** |
 | ![Russian](../images/type-russian.png) | ![Korean, phone keys](../images/type-cheonjiin.png) | ![Symbols](../images/type-symbols.png) |
 
+실제 한국판 3DS의 HOME 메뉴에서 폴더 이름을 입력하며 찍은 화면입니다. 이 페이지의 다른 그림은 에뮬레이터 화면입니다.
+
+![English](../images/real-english.png) ![Korean, phone keys](../images/real-cheonjiin.png)
+
 **Multilingual Keyboard Settings**에서 언어 고르기:
 
 ![Multilingual Keyboard Settings](../images/settings-ko.png) ![Language of the app](../images/settings-languages.png)

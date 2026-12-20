@@ -12,6 +12,10 @@
 | **ロシア語** | **韓国語(携帯電話式)** | **記号** |
 | ![Russian](../images/type-russian.png) | ![Korean, phone keys](../images/type-cheonjiin.png) | ![Symbols](../images/type-symbols.png) |
 
+韓国版3DSの実機で、HOMEメニューのフォルダー名を入力しているときに撮った画面です。このページのほかの画像はエミュレーターの画面です。
+
+![English](../images/real-english.png) ![Korean, phone keys](../images/real-cheonjiin.png)
+
 **Multilingual Keyboard Settings** で言語を選ぶ画面:
 
 ![Multilingual Keyboard Settings](../images/settings-ja.png) ![Language of the app](../images/settings-languages.png)

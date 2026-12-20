@@ -12,6 +12,10 @@ Substitui o teclado no ecrã da 3DS por um com o mesmo aspeto que permite escrev
 | **Russo** | **Coreano, teclas de telefone** | **Símbolos** |
 | ![Russian](../images/type-russian.png) | ![Korean, phone keys](../images/type-cheonjiin.png) | ![Symbols](../images/type-symbols.png) |
 
+Capturas feitas numa 3DS coreana real ao dar nome a uma pasta do Menu HOME. As outras imagens desta página são de um emulador:
+
+![English](../images/real-english.png) ![Korean, phone keys](../images/real-cheonjiin.png)
+
 Escolher línguas em **Multilingual Keyboard Settings**:
 
 ![Multilingual Keyboard Settings](../images/settings-pt.png) ![Language of the app](../images/settings-languages.png)

@@ -12,6 +12,10 @@ Vervangt het schermtoetsenbord van de 3DS door een toetsenbord dat er hetzelfde 
 | **Russisch** | **Koreaans, telefoontoetsen** | **Symbolen** |
 | ![Russian](../images/type-russian.png) | ![Korean, phone keys](../images/type-cheonjiin.png) | ![Symbols](../images/type-symbols.png) |
 
+Gemaakt op een echte Koreaanse 3DS bij het benoemen van een map in het HOME-menu. De andere afbeeldingen op deze pagina komen uit een emulator:
+
+![English](../images/real-english.png) ![Korean, phone keys](../images/real-cheonjiin.png)
+
 Talen kiezen in **Multilingual Keyboard Settings**:
 
 ![Multilingual Keyboard Settings](../images/settings-nl.png) ![Language of the app](../images/settings-languages.png)

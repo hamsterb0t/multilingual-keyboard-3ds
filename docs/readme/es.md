@@ -12,6 +12,10 @@ Sustituye el teclado en pantalla de la 3DS por uno con el mismo aspecto que perm
 | **Ruso** | **Coreano, teclas de teléfono** | **Símbolos** |
 | ![Russian](../images/type-russian.png) | ![Korean, phone keys](../images/type-cheonjiin.png) | ![Symbols](../images/type-symbols.png) |
 
+Capturas hechas en una 3DS coreana real al poner nombre a una carpeta del menú HOME. Las demás imágenes de esta página son de un emulador:
+
+![English](../images/real-english.png) ![Korean, phone keys](../images/real-cheonjiin.png)
+
 Elegir idiomas en **Multilingual Keyboard Settings**:
 
 ![Multilingual Keyboard Settings](../images/settings-es.png) ![Language of the app](../images/settings-languages.png)

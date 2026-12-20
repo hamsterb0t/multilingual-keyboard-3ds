@@ -12,6 +12,10 @@
 | **Русский** | **Корейский, телефонная раскладка** | **Символы** |
 | ![Russian](../images/type-russian.png) | ![Korean, phone keys](../images/type-cheonjiin.png) | ![Symbols](../images/type-symbols.png) |
 
+Снято на настоящей корейской 3DS при вводе имени папки в меню HOME. Остальные изображения на этой странице сделаны в эмуляторе:
+
+![English](../images/real-english.png) ![Korean, phone keys](../images/real-cheonjiin.png)
+
 Выбор языков в **Multilingual Keyboard Settings**:
 
 ![Multilingual Keyboard Settings](../images/settings-ru.png) ![Language of the app](../images/settings-languages.png)

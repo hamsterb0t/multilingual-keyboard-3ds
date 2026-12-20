@@ -12,6 +12,10 @@ Replaces the on-screen keyboard of the 3DS with one that looks the same but type
 | **Russian** | **Korean, phone keys** | **Symbols** |
 | ![Russian](docs/images/type-russian.png) | ![Korean, phone keys](docs/images/type-cheonjiin.png) | ![Symbols](docs/images/type-symbols.png) |
 
+Captured on a real Korean 3DS while naming a folder in the HOME Menu. The other pictures on this page are from an emulator:
+
+![English](docs/images/real-english.png) ![Korean, phone keys](docs/images/real-cheonjiin.png)
+
 Choosing languages in **Multilingual Keyboard Settings**:
 
 ![Multilingual Keyboard Settings](docs/images/settings-en.png) ![Language of the app](docs/images/settings-languages.png)

@@ -12,6 +12,10 @@ Remplace le clavier virtuel de la 3DS par un clavier de même apparence qui perm
 | **Russe** | **Coréen, touches de téléphone** | **Symboles** |
 | ![Russian](../images/type-russian.png) | ![Korean, phone keys](../images/type-cheonjiin.png) | ![Symbols](../images/type-symbols.png) |
 
+Captures faites sur une vraie 3DS coréenne en nommant un dossier du menu HOME. Les autres images de cette page viennent d'un émulateur :
+
+![English](../images/real-english.png) ![Korean, phone keys](../images/real-cheonjiin.png)
+
 Choix des langues dans **Multilingual Keyboard Settings** :
 
 ![Multilingual Keyboard Settings](../images/settings-fr.png) ![Language of the app](../images/settings-languages.png)

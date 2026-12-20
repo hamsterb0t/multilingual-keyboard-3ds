@@ -12,6 +12,10 @@
 | **俄文** | **韓文（手機鍵盤）** | **符號** |
 | ![Russian](../images/type-russian.png) | ![Korean, phone keys](../images/type-cheonjiin.png) | ![Symbols](../images/type-symbols.png) |
 
+以下畫面擷取自韓版 3DS 實機，正在為 HOME 選單的資料夾命名。本頁其他圖片來自模擬器：
+
+![English](../images/real-english.png) ![Korean, phone keys](../images/real-cheonjiin.png)
+
 在 **Multilingual Keyboard Settings** 中選擇語言：
 
 ![Multilingual Keyboard Settings](../images/settings-zh_tw.png) ![Language of the app](../images/settings-languages.png)

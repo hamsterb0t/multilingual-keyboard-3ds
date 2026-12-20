@@ -12,6 +12,10 @@ Ersetzt die Bildschirmtastatur des 3DS durch eine, die genauso aussieht, aber vi
 | **Russisch** | **Koreanisch, Telefontasten** | **Symbole** |
 | ![Russian](../images/type-russian.png) | ![Korean, phone keys](../images/type-cheonjiin.png) | ![Symbols](../images/type-symbols.png) |
 
+Aufgenommen auf einem echten koreanischen 3DS beim Benennen eines Ordners im HOME-Menü. Die anderen Bilder auf dieser Seite stammen aus einem Emulator:
+
+![English](../images/real-english.png) ![Korean, phone keys](../images/real-cheonjiin.png)
+
 Sprachen auswählen in **Multilingual Keyboard Settings**:
 
 ![Multilingual Keyboard Settings](../images/settings-de.png) ![Language of the app](../images/settings-languages.png)
