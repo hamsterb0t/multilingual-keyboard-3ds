@@ -16,6 +16,14 @@
 
 ![English](../images/real-english.png) ![Korean, phone keys](../images/real-cheonjiin.png)
 
+記号タブのページの一部です。
+
+| 通貨と矢印 | 音符、星、分数 | 全角の句読点とかっこ |
+|---|---|---|
+| ![Currency and arrows](../images/symbols-currency.png) | ![Music notes, stars and fractions](../images/symbols-music.png) | ![East Asian punctuation](../images/symbols-cjk.png) |
+| **数学記号** | **3DSのボタンとアイコン** | **ほかのボタンと手のマーク** |
+| ![Mathematics](../images/symbols-math.png) | ![3DS buttons and icons](../images/symbols-icons.png) | ![More buttons and hands](../images/symbols-hands.png) |
+
 **Multilingual Keyboard Settings** で言語を選ぶ画面:
 
 ![Multilingual Keyboard Settings](../images/settings-ja.png) ![Language of the app](../images/settings-languages.png)

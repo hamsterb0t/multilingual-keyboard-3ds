@@ -16,6 +16,14 @@ Captured on a real Korean 3DS while naming a folder in the HOME Menu. The other 
 
 ![English](docs/images/real-english.png) ![Korean, phone keys](docs/images/real-cheonjiin.png)
 
+Some of the symbol pages:
+
+| Currency and arrows | Music notes, stars and fractions | East Asian punctuation |
+|---|---|---|
+| ![Currency and arrows](docs/images/symbols-currency.png) | ![Music notes, stars and fractions](docs/images/symbols-music.png) | ![East Asian punctuation](docs/images/symbols-cjk.png) |
+| **Mathematics** | **3DS buttons and icons** | **More buttons and hands** |
+| ![Mathematics](docs/images/symbols-math.png) | ![3DS buttons and icons](docs/images/symbols-icons.png) | ![More buttons and hands](docs/images/symbols-hands.png) |
+
 Choosing languages in **Multilingual Keyboard Settings**:
 
 ![Multilingual Keyboard Settings](docs/images/settings-en.png) ![Language of the app](docs/images/settings-languages.png)

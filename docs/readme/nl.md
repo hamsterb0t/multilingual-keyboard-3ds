@@ -16,6 +16,14 @@ Gemaakt op een echte Koreaanse 3DS bij het benoemen van een map in het HOME-menu
 
 ![English](../images/real-english.png) ![Korean, phone keys](../images/real-cheonjiin.png)
 
+Enkele van de symboolpagina's:
+
+| Valuta en pijlen | Muzieknoten, sterren en breuken | Oost-Aziatische leestekens |
+|---|---|---|
+| ![Currency and arrows](../images/symbols-currency.png) | ![Music notes, stars and fractions](../images/symbols-music.png) | ![East Asian punctuation](../images/symbols-cjk.png) |
+| **Wiskunde** | **3DS-knoppen en pictogrammen** | **Meer knoppen en handen** |
+| ![Mathematics](../images/symbols-math.png) | ![3DS buttons and icons](../images/symbols-icons.png) | ![More buttons and hands](../images/symbols-hands.png) |
+
 Talen kiezen in **Multilingual Keyboard Settings**:
 
 ![Multilingual Keyboard Settings](../images/settings-nl.png) ![Language of the app](../images/settings-languages.png)

@@ -16,6 +16,14 @@ Capturas feitas numa 3DS coreana real ao dar nome a uma pasta do Menu HOME. As o
 
 ![English](../images/real-english.png) ![Korean, phone keys](../images/real-cheonjiin.png)
 
+Algumas das páginas de símbolos:
+
+| Moedas e setas | Notas musicais, estrelas e frações | Pontuação da Ásia Oriental |
+|---|---|---|
+| ![Currency and arrows](../images/symbols-currency.png) | ![Music notes, stars and fractions](../images/symbols-music.png) | ![East Asian punctuation](../images/symbols-cjk.png) |
+| **Matemática** | **Botões e ícones da 3DS** | **Mais botões e mãos** |
+| ![Mathematics](../images/symbols-math.png) | ![3DS buttons and icons](../images/symbols-icons.png) | ![More buttons and hands](../images/symbols-hands.png) |
+
 Escolher línguas em **Multilingual Keyboard Settings**:
 
 ![Multilingual Keyboard Settings](../images/settings-pt.png) ![Language of the app](../images/settings-languages.png)

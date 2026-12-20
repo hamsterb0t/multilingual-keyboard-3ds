@@ -16,6 +16,14 @@ Schermate di un vero 3DS coreano mentre si dà il nome a una cartella del menu H
 
 ![English](../images/real-english.png) ![Korean, phone keys](../images/real-cheonjiin.png)
 
+Alcune delle pagine di simboli:
+
+| Valute e frecce | Note musicali, stelle e frazioni | Punteggiatura dell'Asia orientale |
+|---|---|---|
+| ![Currency and arrows](../images/symbols-currency.png) | ![Music notes, stars and fractions](../images/symbols-music.png) | ![East Asian punctuation](../images/symbols-cjk.png) |
+| **Matematica** | **Pulsanti e icone del 3DS** | **Altri pulsanti e mani** |
+| ![Mathematics](../images/symbols-math.png) | ![3DS buttons and icons](../images/symbols-icons.png) | ![More buttons and hands](../images/symbols-hands.png) |
+
 Scelta delle lingue in **Multilingual Keyboard Settings**:
 
 ![Multilingual Keyboard Settings](../images/settings-it.png) ![Language of the app](../images/settings-languages.png)

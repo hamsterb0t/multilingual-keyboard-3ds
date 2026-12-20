@@ -16,6 +16,14 @@
 
 ![English](../images/real-english.png) ![Korean, phone keys](../images/real-cheonjiin.png)
 
+部分符號頁面：
+
+| 貨幣和箭頭 | 音符、星星和分數 | 中日韓標點 |
+|---|---|---|
+| ![Currency and arrows](../images/symbols-currency.png) | ![Music notes, stars and fractions](../images/symbols-music.png) | ![East Asian punctuation](../images/symbols-cjk.png) |
+| **數學符號** | **3DS 按鍵和圖示** | **其他按鍵和手形圖示** |
+| ![Mathematics](../images/symbols-math.png) | ![3DS buttons and icons](../images/symbols-icons.png) | ![More buttons and hands](../images/symbols-hands.png) |
+
 在 **Multilingual Keyboard Settings** 中選擇語言：
 
 ![Multilingual Keyboard Settings](../images/settings-zh_tw.png) ![Language of the app](../images/settings-languages.png)

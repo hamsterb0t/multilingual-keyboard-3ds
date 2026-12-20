@@ -16,6 +16,14 @@
 
 ![English](../images/real-english.png) ![Korean, phone keys](../images/real-cheonjiin.png)
 
+Некоторые страницы символов:
+
+| Валюты и стрелки | Ноты, звёзды и дроби | Восточноазиатская пунктуация |
+|---|---|---|
+| ![Currency and arrows](../images/symbols-currency.png) | ![Music notes, stars and fractions](../images/symbols-music.png) | ![East Asian punctuation](../images/symbols-cjk.png) |
+| **Математика** | **Кнопки и значки 3DS** | **Другие кнопки и руки** |
+| ![Mathematics](../images/symbols-math.png) | ![3DS buttons and icons](../images/symbols-icons.png) | ![More buttons and hands](../images/symbols-hands.png) |
+
 Выбор языков в **Multilingual Keyboard Settings**:
 
 ![Multilingual Keyboard Settings](../images/settings-ru.png) ![Language of the app](../images/settings-languages.png)

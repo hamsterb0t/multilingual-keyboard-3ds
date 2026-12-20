@@ -16,6 +16,14 @@ Aufgenommen auf einem echten koreanischen 3DS beim Benennen eines Ordners im HOM
 
 ![English](../images/real-english.png) ![Korean, phone keys](../images/real-cheonjiin.png)
 
+Einige der Symbolseiten:
+
+| Währungen und Pfeile | Noten, Sterne und Brüche | Ostasiatische Satzzeichen |
+|---|---|---|
+| ![Currency and arrows](../images/symbols-currency.png) | ![Music notes, stars and fractions](../images/symbols-music.png) | ![East Asian punctuation](../images/symbols-cjk.png) |
+| **Mathematik** | **3DS-Knöpfe und -Symbole** | **Weitere Knöpfe und Hände** |
+| ![Mathematics](../images/symbols-math.png) | ![3DS buttons and icons](../images/symbols-icons.png) | ![More buttons and hands](../images/symbols-hands.png) |
+
 Sprachen auswählen in **Multilingual Keyboard Settings**:
 
 ![Multilingual Keyboard Settings](../images/settings-de.png) ![Language of the app](../images/settings-languages.png)

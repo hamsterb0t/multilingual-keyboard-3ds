@@ -16,6 +16,14 @@
 
 ![English](../images/real-english.png) ![Korean, phone keys](../images/real-cheonjiin.png)
 
+기호 탭의 여러 쪽 가운데 일부입니다.
+
+| 통화와 화살표 | 음표, 별, 분수 | 동아시아 문장 부호 |
+|---|---|---|
+| ![Currency and arrows](../images/symbols-currency.png) | ![Music notes, stars and fractions](../images/symbols-music.png) | ![East Asian punctuation](../images/symbols-cjk.png) |
+| **수학 기호** | **3DS 버튼과 아이콘** | **다른 버튼과 손 모양** |
+| ![Mathematics](../images/symbols-math.png) | ![3DS buttons and icons](../images/symbols-icons.png) | ![More buttons and hands](../images/symbols-hands.png) |
+
 **Multilingual Keyboard Settings**에서 언어 고르기:
 
 ![Multilingual Keyboard Settings](../images/settings-ko.png) ![Language of the app](../images/settings-languages.png)
