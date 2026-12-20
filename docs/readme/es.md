@@ -31,7 +31,7 @@ Elegir idiomas en **Multilingual Keyboard Settings**:
 3. Enciende la consola manteniendo pulsado SELECT, activa **Enable game patching** y pulsa START.
 4. Abre **Multilingual Keyboard Settings** desde el Homebrew Launcher, elige tus idiomas y guarda.
 
-**¿Ya usas otro teclado personalizado,** por ejemplo [Coool Custom Keyboard](https://github.com/cooolgamer/3DS-custom-keyboard)? Nuestro teclado también funciona con ese instalado; solo cambia el aspecto. Aun así puede haber conflictos: si algo no funciona bien, quítalo siguiendo [sus propias instrucciones de desinstalación](https://github.com/cooolgamer/3DS-custom-keyboard#how-to-uninstall). No te limites a borrar el título del teclado con FBI. La sección 6 de la guía explica las dos opciones.
+**¿Ya usas otro teclado modificado,** por ejemplo [Coool Custom Keyboard](https://github.com/cooolgamer/3DS-custom-keyboard)? Nuestro teclado también funciona con ese instalado; solo cambia el aspecto. Aun así puede haber conflictos: si algo no funciona bien, quita ese otro teclado siguiendo [sus propias instrucciones de desinstalación](https://github.com/cooolgamer/3DS-custom-keyboard#how-to-uninstall). No te limites a borrar el título del teclado con FBI. La sección 6 de la guía explica las dos opciones.
 
 ## Consolas probadas
 
@@ -44,7 +44,7 @@ Los textos de la aplicación de ajustes se revisaron después de estas pruebas. 
 
 **No se ha probado nada más en una consola real.** Las consolas japonesas, europeas / australianas, chinas y taiwanesas se probaron solo en un emulador. No se probaron otros modelos ni otras versiones del sistema o de Luma3DS.
 
-Si lo pruebas en otra consola, cuéntanos qué tal te ha ido abriendo una issue.
+Si lo pruebas en otra consola, abre una issue y cuéntanos qué tal te ha ido.
 
 ## Sin archivos de Nintendo
 

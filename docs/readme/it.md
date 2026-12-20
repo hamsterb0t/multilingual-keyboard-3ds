@@ -31,7 +31,7 @@ Scelta delle lingue in **Multilingual Keyboard Settings**:
 3. Accendi la console tenendo premuto SELECT, attiva **Enable game patching** e premi START.
 4. Apri **Multilingual Keyboard Settings** dall'Homebrew Launcher, scegli le lingue e salva.
 
-**Usi già un'altra tastiera personalizzata,** per esempio [Coool Custom Keyboard](https://github.com/cooolgamer/3DS-custom-keyboard)? La nostra tastiera funziona anche se quella è installata; cambia solo l'aspetto. I conflitti restano comunque possibili: se qualcosa non funziona bene, rimuovila seguendo [le sue istruzioni di disinstallazione](https://github.com/cooolgamer/3DS-custom-keyboard#how-to-uninstall). Non limitarti a eliminare il titolo della tastiera con FBI. La sezione 6 della guida spiega entrambe le possibilità.
+**Usi già un'altra tastiera modificata,** per esempio [Coool Custom Keyboard](https://github.com/cooolgamer/3DS-custom-keyboard)? La nostra tastiera funziona anche se quella è installata; cambia solo l'aspetto. I conflitti restano comunque possibili: se qualcosa non funziona bene, rimuovi l'altra tastiera seguendo [le sue istruzioni di disinstallazione](https://github.com/cooolgamer/3DS-custom-keyboard#how-to-uninstall). Non limitarti a eliminare il titolo della tastiera con FBI. La sezione 6 della guida spiega entrambe le possibilità.
 
 ## Console provate
 
@@ -44,7 +44,7 @@ I testi dell'app delle impostazioni sono stati rivisti dopo queste prove. I nuov
 
 **Nient'altro è stato provato su una console vera.** Le console giapponesi, europee / australiane, cinesi e taiwanesi sono state provate solo in un emulatore. Altri modelli e altre versioni del sistema o di Luma3DS non sono stati provati.
 
-Se lo provi su un'altra console, facci sapere com'è andata aprendo una issue.
+Se fai una prova su un'altra console, facci sapere com'è andata aprendo una issue.
 
 ## Nessun file di Nintendo
 

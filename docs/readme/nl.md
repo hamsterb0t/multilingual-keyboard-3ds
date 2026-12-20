@@ -16,7 +16,7 @@ Talen kiezen in **Multilingual Keyboard Settings**:
 
 ![Multilingual Keyboard Settings](../images/settings-nl.png) ![Language of the app](../images/settings-languages.png)
 
-## Wat de app doet
+## Functies
 
 - Koreaans (2-beolsik, Cheonjiin), Engels, Japans (romaji, 50-klankentabel, telefoontoetsen), Chinees (pinyin, zhuyin, cangjie), Russisch, Europese letters met accenten, symbolen en 3DS-pictogrammen
 - Omzetting naar kanji en Chinees zonder internetverbinding
@@ -31,7 +31,7 @@ Talen kiezen in **Multilingual Keyboard Settings**:
 3. Houd SELECT ingedrukt terwijl je het systeem aanzet, zet **Enable game patching** aan en druk op START.
 4. Open **Multilingual Keyboard Settings** in de Homebrew Launcher, kies je talen en sla op.
 
-**Gebruik je al een ander aangepast toetsenbord,** bijvoorbeeld [Coool Custom Keyboard](https://github.com/cooolgamer/3DS-custom-keyboard)? Ons toetsenbord werkt ook als dat geïnstalleerd is; alleen het uiterlijk is anders. Conflicten blijven mogelijk: werkt iets niet goed, verwijder het dan volgens [de eigen verwijderinstructies](https://github.com/cooolgamer/3DS-custom-keyboard#how-to-uninstall). Verwijder de toetsenbordtitel niet zomaar met FBI. Deel 6 van de handleiding legt beide manieren uit.
+**Gebruik je al een ander aangepast toetsenbord,** bijvoorbeeld [Coool Custom Keyboard](https://github.com/cooolgamer/3DS-custom-keyboard)? Ons toetsenbord werkt ook als dat geïnstalleerd is; alleen het uiterlijk is anders. Conflicten blijven mogelijk: werkt iets niet goed, verwijder dat andere toetsenbord dan volgens [de eigen verwijderinstructies](https://github.com/cooolgamer/3DS-custom-keyboard#how-to-uninstall). Verwijder de toetsenbordtitel niet zomaar met FBI. Deel 6 van de handleiding legt beide manieren uit.
 
 ## Geteste systemen
 
@@ -52,7 +52,7 @@ Het toetsenbord leest tijdens gebruik de afbeeldingen, geluiden en letters van h
 
 ## Hoe het werkt
 
-Hoe ons programma de plaats van het originele toetsenbord inneemt, hoe het de afbeeldingen in je systeem gebruikt en hoe toetsen in elke taal tekst worden.
+Hoe ons programma de plaats van het originele toetsenbord inneemt, hoe het de afbeeldingen in je systeem gebruikt en hoe toetsaanslagen in elke taal tekst worden.
 
 **[Lees hoe het werkt](../how-it-works/nl.md)**
 
@@ -72,4 +72,4 @@ Zie [docs/BUILD.md](../BUILD.md) (in het Engels).
 
 De code valt onder de [MIT License](../../LICENSE). Bibliotheken en woordenboeken hebben hun eigen licenties: [THIRD_PARTY.md](../../THIRD_PARTY.md), [ime/DICTIONARIES.md](../../ime/DICTIONARIES.md).
 
-Dit is een onofficieel fanproject. Het wordt niet gemaakt of ondersteund door Nintendo. Nintendo 3DS is een handelsmerk van Nintendo. Gebruik is op eigen risico; bewaar een back-up.
+Dit is een onofficieel fanproject. Het wordt niet gemaakt of ondersteund door Nintendo. Nintendo 3DS is een handelsmerk van Nintendo. Gebruik op eigen risico en maak een back-up.

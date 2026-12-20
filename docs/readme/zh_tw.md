@@ -31,7 +31,7 @@
 3. 按住 SELECT 開機，開啟 **Enable game patching**，然後按 START。
 4. 從 Homebrew Launcher 開啟 **Multilingual Keyboard Settings**，選擇語言並儲存。
 
-**已經在使用其他自訂鍵盤？** 例如 [Coool Custom Keyboard](https://github.com/cooolgamer/3DS-custom-keyboard)。即使裝有它，我們的鍵盤也能運作，只是外觀不同。不過仍有可能發生衝突；如果運作不正常，請依照[該專案自己的解除安裝說明](https://github.com/cooolgamer/3DS-custom-keyboard#how-to-uninstall)移除它。不要直接用 FBI 刪除鍵盤 title。教學第 6 節說明了這兩種做法。
+**已經在使用其他自訂鍵盤？** 例如 [Coool Custom Keyboard](https://github.com/cooolgamer/3DS-custom-keyboard)。即使裝有它，我們的鍵盤也能運作，只是外觀不同。不過仍有可能發生衝突；如果運作不正常，請依照[該專案自己的移除說明](https://github.com/cooolgamer/3DS-custom-keyboard#how-to-uninstall)移除它。不要直接用 FBI 刪除鍵盤程式（title）。教學第 6 節說明了這兩種做法。
 
 ## 實機測試環境
 

@@ -31,7 +31,7 @@ Choix des langues dans **Multilingual Keyboard Settings** :
 3. Allumez la console en maintenant SELECT, activez **Enable game patching** et appuyez sur START.
 4. Ouvrez **Multilingual Keyboard Settings** depuis le Homebrew Launcher, choisissez vos langues et enregistrez.
 
-**Vous utilisez déjà un autre clavier personnalisé,** par exemple [Coool Custom Keyboard](https://github.com/cooolgamer/3DS-custom-keyboard) ? Notre clavier fonctionne aussi quand il est installé ; seule l'apparence change. Des conflits restent possibles : si quelque chose ne fonctionne pas correctement, retirez-le en suivant [ses propres instructions de désinstallation](https://github.com/cooolgamer/3DS-custom-keyboard#how-to-uninstall). Ne supprimez pas simplement le titre du clavier avec FBI. La section 6 du guide explique les deux possibilités.
+**Vous utilisez déjà un autre clavier personnalisé,** par exemple [Coool Custom Keyboard](https://github.com/cooolgamer/3DS-custom-keyboard) ? Notre clavier fonctionne aussi quand celui-ci est installé ; seule l'apparence change. Des conflits restent possibles : si quelque chose ne fonctionne pas correctement, retirez l'autre clavier en suivant [ses propres instructions de désinstallation](https://github.com/cooolgamer/3DS-custom-keyboard#how-to-uninstall). Ne supprimez pas simplement le titre du clavier avec FBI. La section 6 du guide explique les deux possibilités.
 
 ## Ce qui a été testé
 

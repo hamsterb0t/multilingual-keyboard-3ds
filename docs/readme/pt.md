@@ -27,11 +27,11 @@ Escolher línguas em **Multilingual Keyboard Settings**:
 ## Instalação em resumo
 
 1. Precisas de uma consola com [Luma3DS](https://github.com/LumaTeam/Luma3DS).
-2. Descarrega o zip em **Releases** e copia `luma` e `3ds` para a raiz do cartão SD.
+2. Transfere o zip em **Releases** e copia `luma` e `3ds` para a raiz do cartão SD.
 3. Liga a consola mantendo SELECT premido, ativa **Enable game patching** e prime START.
 4. Abre **Multilingual Keyboard Settings** no Homebrew Launcher, escolhe as tuas línguas e guarda.
 
-**Já usas outro teclado personalizado,** por exemplo o [Coool Custom Keyboard](https://github.com/cooolgamer/3DS-custom-keyboard)? O nosso teclado também funciona com ele instalado; só o aspeto muda. Ainda assim, pode haver conflitos: se algo não funcionar bem, remove-o seguindo [as suas próprias instruções de desinstalação](https://github.com/cooolgamer/3DS-custom-keyboard#how-to-uninstall). Não te limites a apagar o título do teclado com o FBI. A secção 6 do guia explica as duas opções.
+**Já usas outro teclado modificado,** por exemplo o [Coool Custom Keyboard](https://github.com/cooolgamer/3DS-custom-keyboard)? O nosso teclado também funciona com ele instalado; só o aspeto muda. Ainda assim, pode haver conflitos: se algo não funcionar bem, remove esse outro teclado seguindo [as suas próprias instruções de desinstalação](https://github.com/cooolgamer/3DS-custom-keyboard#how-to-uninstall). Não te limites a apagar o título do teclado com o FBI. A secção 6 do guia explica as duas opções.
 
 ## Consolas testadas
 
