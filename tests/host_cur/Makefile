@@ -23,12 +23,16 @@ test_savefile: test_savefile.c ../../settings/source/savefile.h
 test_uitext: test_uitext.c ../../settings/source/uitext.h
 	$(CC) $(CFLAGS) -I../../settings/source -o $@ test_uitext.c
 
-test: test_uilogic test_cand_preview test_cfgkeep test_savefile test_uitext
+test_ciahead: test_ciahead.c ../../settings/source/ciahead.h
+	$(CC) $(CFLAGS) -I../../settings/source -o $@ test_ciahead.c
+
+test: test_uilogic test_cand_preview test_cfgkeep test_savefile test_uitext test_ciahead
 	./test_uilogic
 	./test_cand_preview
 	./test_cfgkeep
 	./test_savefile
 	./test_uitext
+	./test_ciahead
 
 clean:
-	rm -f test_uilogic test_cand_preview test_cfgkeep test_savefile test_uitext
+	rm -f test_uilogic test_cand_preview test_cfgkeep test_savefile test_uitext test_ciahead

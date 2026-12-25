@@ -23,7 +23,7 @@ Copiez le dossier `luma` de votre carte SD sur votre PC. Si vous n'avez jamais f
 
 ## 3. Installation
 
-1. Téléchargez `multilingual-keyboard-3ds-v1.0.zip` depuis la page Releases et décompressez-le.
+1. Téléchargez `multilingual-keyboard-3ds-v1.1.zip` depuis la page Releases et décompressez-le.
 2. Éteignez la console et insérez la carte SD dans votre PC.
 3. Copiez les dossiers `luma` et `3ds` de l'archive à la racine de la carte SD. Si on vous le demande, fusionnez les dossiers.
 4. Remettez la carte SD dans la console. **Maintenez SELECT** enfoncé en allumant la console.
@@ -90,7 +90,7 @@ Vérifiez que l'option Enable game patching est activée et que les fichiers se 
 Maintenez le bouton POWER pour l'éteindre. Le dossier de votre région ne doit contenir que `code.bin` et `exheader.bin`. Supprimez les autres fichiers, comme `code.ips` ou un dossier `romfs` d'un autre patch.
 
 **Des caractères s'affichent mal ou sous forme de « ? »**  
-Supprimez le dossier `3ds/ukbd/cache`, puis touchez de nouveau Sauvegarder dans Multilingual Keyboard Settings.
+Supprimez le dossier `3ds/ukbd/cache`, puis touchez de nouveau Sauvegarder dans Multilingual Keyboard Settings. Si une police nécessaire manque sur la console, l'application demande d'abord votre accord, puis installe celle d'origine depuis le serveur de mise à jour de Nintendo (Wi-Fi requis). C'est le seul cas où elle écrit dans la mémoire de la console, et une police déjà présente n'est jamais remplacée.
 
 **Aucun kanji ni mot chinois n'apparaît**  
 Le dossier `3ds/ukbd/dict` est manquant. Copiez-le depuis l'archive.
@@ -107,4 +107,4 @@ Les essais sur de vraies consoles ont été faits uniquement avec :
 | New 3DS (USA) | 11.17.0-50U | 13.3.3 | Noms de dossiers dans le menu HOME, onglet Phone, onglet des symboles |
 | Ancienne 3DS (Corée) | 11.16.0-42K | 13.5 | Avec une version un peu plus ancienne du clavier : noms de dossiers, Paramètres de la console, Navigateur Internet, application de réglages |
 
-**Rien d'autre n'a été testé sur une vraie console.** Les autres régions, modèles et versions ont au mieux été essayés dans un émulateur ou par simulation. Faites d'abord une sauvegarde de la carte SD, et ouvrez une issue pour nous dire comment cela s'est passé.
+**Rien d'autre n'a été testé sur une vraie console.** Les autres régions, modèles et versions ont au mieux été essayés dans un émulateur ou par simulation. Faites d'abord une sauvegarde de la carte SD, et ouvrez une issue pour nous dire comment cela s'est passé. La réparation automatique ajoutée dans la version 1.1 n'a été testée que sur PC, pas sur une console.

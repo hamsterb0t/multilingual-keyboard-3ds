@@ -23,7 +23,7 @@ Copy the `luma` folder of your SD Card to your PC. If you have never made a NAND
 
 ## 3. Install
 
-1. Download `multilingual-keyboard-3ds-v1.0.zip` from the Releases page and unzip it.
+1. Download `multilingual-keyboard-3ds-v1.1.zip` from the Releases page and unzip it.
 2. Turn the console off and put the SD Card into your PC.
 3. Copy the folders `luma` and `3ds` from the zip to the root of the SD Card. If you are asked, choose to merge the folders.
 4. Put the SD Card back. **Hold SELECT** while you turn the console on.
@@ -90,7 +90,7 @@ Check that Enable game patching is on, and that the files are in `luma/titles/` 
 Hold down the POWER button to turn the console off. The folder for your region must contain only `code.bin` and `exheader.bin`. Delete any other files there, such as `code.ips` or a `romfs` folder from another patch.
 
 **Letters look broken or appear as ?**  
-Delete the folder `3ds/ukbd/cache`, then touch Save in Multilingual Keyboard Settings again.
+Delete the folder `3ds/ukbd/cache`, then touch Save in Multilingual Keyboard Settings again. If a font the app needs is missing from the console, the app asks first and then installs Nintendo's original one from its update server (Wi-Fi needed). This is the only time it writes to the console's memory, and a font that is there is never replaced.
 
 **No kanji or Chinese words appear**  
 The folder `3ds/ukbd/dict` is missing. Copy it from the zip.
@@ -107,4 +107,4 @@ Only these real consoles were used for testing:
 | New 3DS (USA) | 11.17.0-50U | 13.3.3 | Folder names in the HOME Menu, Phone tab, symbols tab |
 | Older 3DS (Korea) | 11.16.0-42K | 13.5 | With a slightly earlier version of the keyboard: folder names in the HOME Menu, System Settings, Internet Browser, Multilingual Keyboard Settings |
 
-**Nothing else has been tested on a real console.** Other regions, models and versions were only tried in an emulator or a simulation, or not at all. Back up your SD Card first, and please open an issue to tell us how it went.
+**Nothing else has been tested on a real console.** Other regions, models and versions were only tried in an emulator or a simulation, or not at all. Back up your SD Card first, and please open an issue to tell us how it went. The automatic repair added in version 1.1 was only tested on a PC, not on a console.

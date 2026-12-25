@@ -34,7 +34,7 @@ Sprachen auswählen in **Multilingual Keyboard Settings**:
 - Umwandlung in Kanji und chinesische Schriftzeichen ohne Internetverbindung
 - Ein Download für Systeme aller Regionen, ältere Modelle und New 3DS / 2DS
 - Eine Einstellungs-App, **Multilingual Keyboard Settings**, in 12 Sprachen
-- In den Systemspeicher (NAND) wird nichts geschrieben. Löschst du einen Ordner auf der SD Card, ist die Originaltastatur wieder da
+- In den Systemspeicher (NAND) wird nichts geschrieben. Löschst du einen Ordner auf der SD Card, ist die Originaltastatur wieder da. Fehlt auf dem System eine Schrift, die die App braucht, fragt sie zuerst und installiert dann das Original von Nintendos Update-Server (WLAN nötig). Nur dann schreibt sie in den Systemspeicher, und eine vorhandene Schrift wird nie ersetzt.
 
 ## Installation in Kürze
 

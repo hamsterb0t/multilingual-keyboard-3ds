@@ -23,7 +23,7 @@ Copia en tu PC la carpeta `luma` de la tarjeta SD. Si nunca has hecho una copia 
 
 ## 3. Instalación
 
-1. Descarga `multilingual-keyboard-3ds-v1.0.zip` de la página Releases y descomprímelo.
+1. Descarga `multilingual-keyboard-3ds-v1.1.zip` de la página Releases y descomprímelo.
 2. Apaga la consola e inserta la tarjeta SD en el PC.
 3. Copia las carpetas `luma` y `3ds` del zip a la raíz de la tarjeta SD. Si se te pregunta, combina las carpetas.
 4. Vuelve a insertar la tarjeta SD en la consola. **Mantén pulsado SELECT** mientras la enciendes.
@@ -90,7 +90,7 @@ Comprueba que Enable game patching está activado y que los archivos están dire
 Mantén pulsado el botón POWER para apagarla. En la carpeta de tu región solo debe haber `code.bin` y `exheader.bin`. Borra cualquier otro archivo, como `code.ips` o una carpeta `romfs` de otro parche.
 
 **Los caracteres se ven mal o aparecen como ?**  
-Borra la carpeta `3ds/ukbd/cache` y toca otra vez Guardar en Multilingual Keyboard Settings.
+Borra la carpeta `3ds/ukbd/cache` y toca otra vez Guardar en Multilingual Keyboard Settings. Si a la consola le falta una fuente necesaria, la aplicación pregunta primero y luego instala la original desde el servidor de actualizaciones de Nintendo (requiere Wi-Fi). Es la única vez que escribe en la memoria de la consola, y nunca sustituye una fuente que ya esté.
 
 **No aparecen kanji ni palabras chinas**  
 Falta la carpeta `3ds/ukbd/dict`. Cópiala del zip.
@@ -107,4 +107,4 @@ Las pruebas en consolas reales se hicieron solo con:
 | New 3DS (EE. UU.) | 11.17.0-50U | 13.3.3 | Nombres de carpetas en el menú HOME, pestaña Phone, pestaña de símbolos |
 | 3DS antigua (Corea) | 11.16.0-42K | 13.5 | Con una versión algo anterior del teclado: nombres de carpetas, Configuración de la consola, Navegador de Internet, la aplicación de ajustes |
 
-**No se ha probado nada más en una consola real.** Las demás regiones, modelos y versiones, como mucho, se han probado en un emulador o mediante simulación. Haz antes una copia de seguridad de la tarjeta SD y cuéntanos qué tal te ha ido abriendo una issue.
+**No se ha probado nada más en una consola real.** Las demás regiones, modelos y versiones, como mucho, se han probado en un emulador o mediante simulación. Haz antes una copia de seguridad de la tarjeta SD y cuéntanos qué tal te ha ido abriendo una issue. La reparación automática añadida en la versión 1.1 solo se ha probado en un PC, no en una consola.

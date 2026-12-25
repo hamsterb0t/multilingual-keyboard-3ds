@@ -34,7 +34,7 @@ Scelta delle lingue in **Multilingual Keyboard Settings**:
 - Conversione in kanji e in caratteri cinesi senza connessione a Internet
 - Un solo download per le console di tutte le regioni, sia vecchi modelli sia New 3DS / 2DS
 - Un'app delle impostazioni, **Multilingual Keyboard Settings**, in 12 lingue
-- Non scrive nulla nella memoria interna della console (NAND). Basta eliminare una cartella sulla scheda SD per riavere la tastiera originale
+- Non scrive nulla nella memoria interna della console (NAND). Basta eliminare una cartella sulla scheda SD per riavere la tastiera originale. Se nella console manca un carattere necessario, l'app chiede prima conferma e poi installa quello originale dal server di aggiornamento di Nintendo (serve il Wi-Fi). È l'unico caso in cui scrive nella memoria della console, e un carattere già presente non viene mai sostituito.
 
 ## Installazione in breve
 

@@ -34,7 +34,7 @@ Choosing languages in **Multilingual Keyboard Settings**:
 - Kanji and Chinese conversion that works without an internet connection
 - One download for consoles of every region, old and New 3DS / 2DS
 - A settings app, **Multilingual Keyboard Settings**, in 12 languages
-- Nothing is written to the console's NAND. Delete one folder on the SD Card to get the original keyboard back
+- Nothing is written to the console's NAND. Delete one folder on the SD Card to get the original keyboard back. If a font the app needs is missing from the console, the app asks first and then installs Nintendo's original one from its update server (Wi-Fi needed). This is the only time it writes to the console's memory, and a font that is there is never replaced.
 
 ## Install in short
 

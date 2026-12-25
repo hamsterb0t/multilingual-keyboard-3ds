@@ -23,7 +23,7 @@ Kopiere den Ordner `luma` deiner SD Card auf den PC. Falls du noch nie eine NAND
 
 ## 3. Installieren
 
-1. Lade `multilingual-keyboard-3ds-v1.0.zip` von der Releases-Seite herunter und entpacke es.
+1. Lade `multilingual-keyboard-3ds-v1.1.zip` von der Releases-Seite herunter und entpacke es.
 2. Schalte das System aus und stecke die SD Card in den PC.
 3. Kopiere die Ordner `luma` und `3ds` aus der Zip-Datei in das Hauptverzeichnis der SD Card. Wenn du gefragt wirst, führe die Ordner zusammen.
 4. Setze die SD Card wieder ein. **Halte SELECT gedrückt**, während du das System einschaltest.
@@ -90,7 +90,7 @@ Prüfe, ob Enable game patching eingeschaltet ist und ob die Dateien direkt in `
 Halte den POWER-Knopf gedrückt, um es auszuschalten. Im Ordner deiner Region dürfen nur `code.bin` und `exheader.bin` liegen. Lösche andere Dateien dort, etwa `code.ips` oder einen Ordner `romfs` eines anderen Patches.
 
 **Zeichen werden falsch angezeigt oder erscheinen als ?**  
-Lösche den Ordner `3ds/ukbd/cache` und tippe in Multilingual Keyboard Settings noch einmal auf Speichern.
+Lösche den Ordner `3ds/ukbd/cache` und tippe in Multilingual Keyboard Settings noch einmal auf Speichern. Fehlt auf dem System eine Schrift, die die App braucht, fragt sie zuerst und installiert dann das Original von Nintendos Update-Server (WLAN nötig). Nur dann schreibt sie in den Systemspeicher, und eine vorhandene Schrift wird nie ersetzt.
 
 **Es erscheinen keine Kanji oder chinesischen Wörter**  
 Der Ordner `3ds/ukbd/dict` fehlt. Kopiere ihn aus der Zip-Datei.
@@ -107,4 +107,4 @@ Getestet wurde nur auf diesen echten Systemen:
 | New 3DS (USA) | 11.17.0-50U | 13.3.3 | Ordnernamen im HOME-Menü, Registerkarte Phone, Registerkarte Symbole |
 | Älterer 3DS (Korea) | 11.16.0-42K | 13.5 | Mit einer etwas älteren Version der Tastatur: Ordnernamen, Systemeinstellungen, Internetbrowser, die Einstellungs-App |
 
-**Alles andere wurde nicht auf einem echten System getestet.** Andere Regionen, Modelle und Versionen wurden höchstens im Emulator oder in einer Simulation ausprobiert. Sichere zuerst die SD Card und berichte uns in einem Issue, wie es gelaufen ist.
+**Alles andere wurde nicht auf einem echten System getestet.** Andere Regionen, Modelle und Versionen wurden höchstens im Emulator oder in einer Simulation ausprobiert. Sichere zuerst die SD Card und berichte uns in einem Issue, wie es gelaufen ist. Die automatische Reparatur aus Version 1.1 wurde nur am PC getestet, nicht auf einem System.

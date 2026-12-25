@@ -34,7 +34,7 @@ Talen kiezen in **Multilingual Keyboard Settings**:
 - Omzetting naar kanji en Chinees zonder internetverbinding
 - Eén download voor systemen uit alle regio's, voor oudere modellen en voor New 3DS / 2DS
 - Een instellingen-app, **Multilingual Keyboard Settings**, in 12 talen
-- Er wordt niets in het systeemgeheugen (NAND) geschreven. Verwijder één map op de SD-kaart en het originele toetsenbord is terug
+- Er wordt niets in het systeemgeheugen (NAND) geschreven. Verwijder één map op de SD-kaart en het originele toetsenbord is terug. Ontbreekt er een lettertype dat de app nodig heeft, dan vraagt de app het eerst en installeert daarna het originele van Nintendo's updateserver (wifi nodig). Alleen dan schrijft de app in het systeemgeheugen, en een lettertype dat er al is, wordt nooit vervangen.
 
 ## Installatie in het kort
 

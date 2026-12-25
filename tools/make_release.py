@@ -1,6 +1,6 @@
 """Put the files for the SD card together (after building applet/ and settings/):
 
-  python -I tools/make_release.py --version 1.0 [--dict ime/dict/out --dict-sources ime/dict/sources]
+  python -I tools/make_release.py --version 1.1 [--dict ime/dict/out --dict-sources ime/dict/sources]
 
 -> dist/sd/ (copy its contents to the root of the SD card) and dist/multilingual-keyboard-3ds-v<version>.zip
 Without --dict the Japanese and Chinese conversion dictionaries are left out.

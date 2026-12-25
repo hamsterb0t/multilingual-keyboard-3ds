@@ -23,7 +23,7 @@ Kopieer de map `luma` van je SD-kaart naar je pc. Heb je nog nooit een NAND-back
 
 ## 3. Installeren
 
-1. Download `multilingual-keyboard-3ds-v1.0.zip` van de pagina Releases en pak het uit.
+1. Download `multilingual-keyboard-3ds-v1.1.zip` van de pagina Releases en pak het uit.
 2. Zet het systeem uit en plaats de SD-kaart in je pc.
 3. Kopieer de mappen `luma` en `3ds` uit de zip naar de hoofdmap van de SD-kaart. Voeg de mappen samen als daarom wordt gevraagd.
 4. Plaats de SD-kaart weer in het systeem. **Houd SELECT ingedrukt** terwijl je het systeem aanzet.
@@ -90,7 +90,7 @@ Controleer of Enable game patching aan staat en of de bestanden direct in `luma/
 Houd de POWER-knop ingedrukt om het systeem uit te zetten. In de map van je regio mogen alleen `code.bin` en `exheader.bin` staan. Verwijder andere bestanden, zoals `code.ips` of een map `romfs` van een andere patch.
 
 **Letters zijn onleesbaar of verschijnen als ?**  
-Verwijder de map `3ds/ukbd/cache` en tik in Multilingual Keyboard Settings nog eens op Opslaan.
+Verwijder de map `3ds/ukbd/cache` en tik in Multilingual Keyboard Settings nog eens op Opslaan. Ontbreekt er een lettertype dat de app nodig heeft, dan vraagt de app het eerst en installeert daarna het originele van Nintendo's updateserver (wifi nodig). Alleen dan schrijft de app in het systeemgeheugen, en een lettertype dat er al is, wordt nooit vervangen.
 
 **Er verschijnen geen kanji of Chinese woorden**  
 De map `3ds/ukbd/dict` ontbreekt. Kopieer hem uit de zip.
@@ -107,4 +107,4 @@ Op echte systemen is alleen hiermee getest:
 | New 3DS (VS) | 11.17.0-50U | 13.3.3 | Mapnamen in het HOME-menu, tabblad Phone, tabblad met symbolen |
 | Oudere 3DS (Korea) | 11.16.0-42K | 13.5 | Met een iets oudere versie van het toetsenbord: mapnamen, Systeeminstellingen, internetbrowser, de instellingen-app |
 
-**Verder is er niets op een echt systeem getest.** Andere regio's, modellen en versies zijn hooguit in een emulator of simulatie geprobeerd. Maak eerst een back-up van de SD-kaart en laat ons in een issue weten hoe het ging.
+**Verder is er niets op een echt systeem getest.** Andere regio's, modellen en versies zijn hooguit in een emulator of simulatie geprobeerd. Maak eerst een back-up van de SD-kaart en laat ons in een issue weten hoe het ging. De automatische reparatie uit versie 1.1 is alleen op een pc getest, niet op een systeem.

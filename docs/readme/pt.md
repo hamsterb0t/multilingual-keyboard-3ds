@@ -34,7 +34,7 @@ Escolher línguas em **Multilingual Keyboard Settings**:
 - Conversão para kanji e para chinês sem ligação à Internet
 - Uma só transferência para consolas de todas as regiões, modelos antigos e New 3DS / 2DS
 - Uma aplicação de definições, **Multilingual Keyboard Settings**, em 12 línguas
-- Nada é escrito na memória interna da consola (NAND). Basta apagar uma pasta no cartão SD para o teclado original voltar
+- Nada é escrito na memória interna da consola (NAND). Basta apagar uma pasta no cartão SD para o teclado original voltar. Se faltar na consola um tipo de letra necessário, a aplicação pergunta primeiro e depois instala o original a partir do servidor de atualizações da Nintendo (requer Wi-Fi). É a única vez que escreve na memória da consola, e um tipo de letra já existente nunca é substituído.
 
 ## Instalação em resumo
 

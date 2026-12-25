@@ -28,3 +28,4 @@ extern void (*xf_log)(const char *fmt, ...);   /* optional debug sink */
 /* build the SD cache of font f now (settings app / first use); returns true when the cache exists */
 bool xf_build(int f);
 bool xf_cached(int f);                /* a complete SD cache of font f exists */
+bool xf_usable(int f);                /* the cache or FontSwap's file of font f opens: its letters can be drawn */

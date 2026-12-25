@@ -5,7 +5,7 @@ You need [devkitPro](https://devkitpro.org/wiki/Getting_Started) with the `3ds-d
 ```
 make -C applet
 make -C settings
-python -I tools/make_release.py --version 1.0
+python -I tools/make_release.py --version 1.1
 ```
 
 The result is `dist/sd` (copy its content to the root of the SD Card) and a zip with the same content.
@@ -13,7 +13,7 @@ The result is `dist/sd` (copy its content to the root of the SD Card) and a zip 
 To include the Japanese and Chinese dictionaries, make them first as described in [ime/DICTIONARIES.md](../ime/DICTIONARIES.md), then:
 
 ```
-python -I tools/make_release.py --version 1.0 --dict ime/dict/out --dict-sources ime/dict/sources
+python -I tools/make_release.py --version 1.1 --dict ime/dict/out --dict-sources ime/dict/sources
 ```
 
 ## How the replacement works

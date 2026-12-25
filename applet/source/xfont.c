@@ -17,6 +17,8 @@ static const char *const NAME[XF_N] = {"cbf_std", "cbf_zh-Hans-CN", "cbf_ko-Hang
  * does not have the font title itself */
 static const char *const SD_FONT[XF_N] = {"std", "cn", "kr", "tw"};
 #define CACHE_DIR "sdmc:/3ds/ukbd/cache"
+/* the console's Korean font as 3DS KOR Feature Unlock keeps it (copied with GodMode9), still packed */
+#define KR_COPY "sdmc:/3ds/kor-feature-unlock/source/0004009B00014202/cbf_ko-Hang-KR.bcfnt.lz"
 
 typedef struct {
     int state;
@@ -69,25 +71,28 @@ static int in_byte(In *in) {
     return in->b[in->i++];
 }
 
-bool xf_build(int f) {
+static u32 in_u32(In *in) { u32 v = 0; for (int i = 0; i < 4; i++) v |= (u32)in_byte(in) << 8 * i; return v; }
+
+/* copy: from KR_COPY instead of the console's own title */
+static bool build_from(int f, bool copy) {
     char path[96], tmp[96], src[64];
     cache_path(f, path, sizeof path, false);
     cache_path(f, tmp, sizeof tmp, true);
     mkdir("sdmc:/3ds", 0777);
     mkdir("sdmc:/3ds/ukbd", 0777);
     mkdir(CACHE_DIR, 0777);
-    Result rc = romfsMountFromTitle(0x0004009B00000000ULL | TID_LO[f], MEDIATYPE_NAND, "xfnt");
+    Result rc = copy ? 0 : romfsMountFromTitle(0x0004009B00000000ULL | TID_LO[f], MEDIATYPE_NAND, "xfnt");
     if (R_FAILED(rc)) { LOG("xf_build %d: mount %08lx", f, rc); return false; }
     snprintf(src, sizeof src, "xfnt:/%s.bcfnt.lz", NAME[f]);
     bool ok = false;
-    FILE *fi = fopen(src, "rb"), *fo = NULL;
+    FILE *fi = fopen(copy ? KR_COPY : src, "rb"), *fo = NULL;
     u8 *ring = malloc(0x10000), *ib = malloc(0x8000);
     if (!fi || !ring || !ib || !(fo = fopen(tmp, "wb"))) { LOG("xf_build %d: open %p %p", f, fi, fo); goto done; }
     In in = {fi, ib, 0, 0, false};
-    u32 h = in_byte(&in) | in_byte(&in) << 8 | in_byte(&in) << 16 | (u32)in_byte(&in) << 24;
+    u32 h = in_u32(&in);
     if ((h & 0xFF) != 0x11) goto done;
     u32 size = h >> 8, pos = 0;
-    if (!size) size = in_byte(&in) | in_byte(&in) << 8 | in_byte(&in) << 16 | (u32)in_byte(&in) << 24;
+    if (!size) size = in_u32(&in);
 #define PUT(v) do { ring[pos & 0xFFFF] = (v); pos++; if (!(pos & 0xFFFF) && fwrite(ring, 1, 0x10000, fo) != 0x10000) goto done; } while (0)
     while (pos < size && !in.eof) {
         int flags = in_byte(&in);
@@ -113,12 +118,15 @@ done:
     if (fi) fclose(fi);
     free(ring);
     free(ib);
-    romfsUnmount("xfnt");
+    if (!copy) romfsUnmount("xfnt");
     if (ok) { remove(path); ok = rename(tmp, path) == 0; }
     else remove(tmp);
     LOG("xf_build %d (%s): %d", f, NAME[f], ok);
     return ok;
 }
+
+/* not every console has all four fonts */
+bool xf_build(int f) { return build_from(f, false) || (f == XF_KR && build_from(f, true)); }
 
 bool xf_cached(int f) {
     char path[96];
@@ -247,6 +255,17 @@ static bool xf_open(int f) {
         if (!open_cache(f, true) && (!xf_build(f) || !open_cache(f, false))) return false;   /* building takes seconds */
     }
     x->state = 1;
+    return true;
+}
+
+bool xf_usable(int f) {
+    XFont *x = &X[f];
+    if (x->state == 1) return true;
+    if (!open_cache(f, false) && !open_cache(f, true)) return false;
+    fclose(x->fp);
+    xfree(x->hdr);
+    xfree(x->tab);
+    memset(x, 0, sizeof *x);
     return true;
 }
 
