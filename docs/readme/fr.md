@@ -34,7 +34,7 @@ Choix des langues dans **Multilingual Keyboard Settings** :
 - Conversion en kanji et en caractères chinois, sans connexion à Internet
 - Un seul téléchargement pour toutes les régions et tous les modèles, anciens comme New 3DS / 2DS
 - Une application de réglages, **Multilingual Keyboard Settings**, en 12 langues
-- Rien n'est écrit dans la mémoire interne de la console (NAND). Il suffit de supprimer un dossier de la carte SD pour retrouver le clavier d'origine. Si une police nécessaire manque sur la console, l'application demande d'abord votre accord, puis installe celle d'origine depuis le serveur de mise à jour de Nintendo (Wi-Fi requis). C'est le seul cas où elle écrit dans la mémoire de la console, et une police déjà présente n'est jamais remplacée.
+- Rien n'est écrit dans la mémoire interne de la console (NAND). Il suffit de supprimer un dossier de la carte SD pour retrouver le clavier d'origine. Si une police nécessaire manque sur la console, l'application demande d'abord votre accord, puis installe celle d'origine depuis le serveur de mise à jour de Nintendo (Wi-Fi requis). Si la police coréenne de la console a été remplacée par une autre que le clavier ne peut pas utiliser, l'application propose de rétablir celle d'origine (fonction en test). Ce sont les seuls cas où elle écrit dans la mémoire de la console, et seulement avec votre accord.
 
 ## Installation en bref
 

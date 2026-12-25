@@ -90,7 +90,7 @@ Comprueba que Enable game patching está activado y que los archivos están dire
 Mantén pulsado el botón POWER para apagarla. En la carpeta de tu región solo debe haber `code.bin` y `exheader.bin`. Borra cualquier otro archivo, como `code.ips` o una carpeta `romfs` de otro parche.
 
 **Los caracteres se ven mal o aparecen como ?**  
-Borra la carpeta `3ds/ukbd/cache` y toca otra vez Guardar en Multilingual Keyboard Settings. Si a la consola le falta una fuente necesaria, la aplicación pregunta primero y luego instala la original desde el servidor de actualizaciones de Nintendo (requiere Wi-Fi). Es la única vez que escribe en la memoria de la consola, y nunca sustituye una fuente que ya esté.
+Borra la carpeta `3ds/ukbd/cache` y toca otra vez Guardar en Multilingual Keyboard Settings. Si a la consola le falta una fuente necesaria, la aplicación pregunta primero y luego instala la original desde el servidor de actualizaciones de Nintendo (requiere Wi-Fi). Si la fuente coreana de la consola fue sustituida por otra que el teclado no puede usar, la aplicación ofrece restaurar la original (función de prueba). Solo en estos dos casos escribe en la memoria de la consola, y solo si aceptas.
 
 **No aparecen kanji ni palabras chinas**  
 Falta la carpeta `3ds/ukbd/dict`. Cópiala del zip.

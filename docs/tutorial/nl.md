@@ -90,7 +90,7 @@ Controleer of Enable game patching aan staat en of de bestanden direct in `luma/
 Houd de POWER-knop ingedrukt om het systeem uit te zetten. In de map van je regio mogen alleen `code.bin` en `exheader.bin` staan. Verwijder andere bestanden, zoals `code.ips` of een map `romfs` van een andere patch.
 
 **Letters zijn onleesbaar of verschijnen als ?**  
-Verwijder de map `3ds/ukbd/cache` en tik in Multilingual Keyboard Settings nog eens op Opslaan. Ontbreekt er een lettertype dat de app nodig heeft, dan vraagt de app het eerst en installeert daarna het originele van Nintendo's updateserver (wifi nodig). Alleen dan schrijft de app in het systeemgeheugen, en een lettertype dat er al is, wordt nooit vervangen.
+Verwijder de map `3ds/ukbd/cache` en tik in Multilingual Keyboard Settings nog eens op Opslaan. Ontbreekt er een lettertype dat de app nodig heeft, dan vraagt de app het eerst en installeert daarna het originele van Nintendo's updateserver (wifi nodig). Is het Koreaanse lettertype van het systeem vervangen door een ander dat het toetsenbord niet kan gebruiken, dan biedt de app aan om het origineel terug te zetten (testfunctie). Alleen in deze twee gevallen schrijft de app in het systeemgeheugen, en alleen als je akkoord gaat.
 
 **Er verschijnen geen kanji of Chinese woorden**  
 De map `3ds/ukbd/dict` ontbreekt. Kopieer hem uit de zip.

@@ -90,7 +90,7 @@ Verifica se Enable game patching está ativado e se os ficheiros estão diretame
 Mantém premido o botão POWER para a desligar. Na pasta da tua região só devem estar `code.bin` e `exheader.bin`. Apaga os outros ficheiros que lá estiverem, como `code.ips` ou uma pasta `romfs` de outro patch.
 
 **As letras aparecem corrompidas ou como ?**  
-Apaga a pasta `3ds/ukbd/cache` e toca outra vez em Guardar no Multilingual Keyboard Settings. Se faltar na consola um tipo de letra necessário, a aplicação pergunta primeiro e depois instala o original a partir do servidor de atualizações da Nintendo (requer Wi-Fi). É a única vez que escreve na memória da consola, e um tipo de letra já existente nunca é substituído.
+Apaga a pasta `3ds/ukbd/cache` e toca outra vez em Guardar no Multilingual Keyboard Settings. Se faltar na consola um tipo de letra necessário, a aplicação pergunta primeiro e depois instala o original a partir do servidor de atualizações da Nintendo (requer Wi-Fi). Se o tipo de letra coreano da consola foi substituído por outro que o teclado não consegue usar, a aplicação propõe repor o original (função de teste). Só nestes dois casos escreve na memória da consola, e só com o teu acordo.
 
 **Não aparecem kanji nem palavras chinesas**  
 Falta a pasta `3ds/ukbd/dict`. Copia-a do zip.

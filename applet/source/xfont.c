@@ -1,6 +1,7 @@
 /* Extra system fonts through an SD cache + glyph atlas (see xfont.h). */
 #include "xfont.h"
 #include "xfcheck.h"
+#include "xfpix.h"
 #include <malloc.h>
 #include <stddef.h>
 #include <stdio.h>
@@ -89,9 +90,14 @@ static bool build_from(int f, bool copy) {
     u8 *ring = malloc(0x10000), *ib = malloc(0x8000);
     if (!fi || !ring || !ib || !(fo = fopen(tmp, "wb"))) { LOG("xf_build %d: open %p %p", f, fi, fo); goto done; }
     In in = {fi, ib, 0, 0, false};
-    u32 h = in_u32(&in);
+    u32 h = in_u32(&in), size = h >> 8, pos = 0;
+    if (h == 0x544E4643) {   /* "CFNT": a font that somebody installed without packing it */
+        if (fwrite(&h, 1, 4, fo) != 4) goto done;
+        for (u32 n = in.n - in.i; n; n = fread(ib, 1, 0x8000, fi)) if (fwrite(ib + in.i, 1, n, fo) != n) goto done; else in.i = 0;
+        ok = !ferror(fi) && fflush(fo) == 0;
+        goto done;
+    }
     if ((h & 0xFF) != 0x11) goto done;
-    u32 size = h >> 8, pos = 0;
     if (!size) size = in_u32(&in);
 #define PUT(v) do { ring[pos & 0xFFFF] = (v); pos++; if (!(pos & 0xFFFF) && fwrite(ring, 1, 0x10000, fo) != 0x10000) goto done; } while (0)
     while (pos < size && !in.eof) {
@@ -138,6 +144,11 @@ bool xf_cached(int f) {
     fclose(fp);
     return ok;
 }
+void xf_forget(int f) {
+    char path[96];
+    cache_path(f, path, sizeof path, false);
+    remove(path);
+}
 
 /* ---- open: keep only header + tables, fix the file offsets into pointers ---- */
 /* file offset `off` of a block of `need` bytes (the 8-byte section header sits before it) -> pointer into our copy */
@@ -179,7 +190,7 @@ static bool open_cache(int f, bool sd) {
     u16 nsheets;
     if (fread(h, 1, sizeof h, fp) != sizeof h || memcmp(h, "CFNT", 4) || *(u32 *)(h + 0x0C) != (u32)fsz) goto bad;
     tglp = *(u32 *)(h + 0x24);
-    if (tglp < 0x20 || tglp > 0x200) goto bad;
+    if (tglp < 0x20 || (long)tglp > fsz - 24 || tglp & 3) goto bad;
     {
         u8 t[24];
         fseek(fp, tglp, SEEK_SET);
@@ -190,14 +201,14 @@ static bool open_cache(int f, bool sd) {
     }
     {
         u64 tab_off = (u64)sheet_off + (u64)nsheets * sheet_size;
-        if (!nsheets || !sheet_size || sheet_off < tglp + 24 || sheet_off > 0x1000 || tab_off >= (u64)fsz) goto bad;
+        if (!nsheets || !sheet_size || sheet_off < tglp + 24 || sheet_off > 0x40000 || tab_off > (u64)fsz) goto bad;   /* the tables may also be in front of the pictures */
         x->hdr_len = sheet_off;
         x->tab_off = (u32)tab_off;
         x->tab_len = fsz - x->tab_off;
         if (x->tab_len > 0x40000) goto bad;
     }
     x->hdr = xalloc(x->hdr_len);
-    x->tab = xalloc(x->tab_len);
+    x->tab = xalloc(x->tab_len + 4);
     if (!x->hdr || !x->tab) goto bad;
     fseek(fp, 0, SEEK_SET);
     if (fread(x->hdr, 1, x->hdr_len, fp) != x->hdr_len) goto bad;
@@ -210,9 +221,9 @@ static bool open_cache(int f, bool sd) {
     if (!fi->tglp) goto bad;
     x->tg = fi->tglp;
     x->tg->sheetData = NULL;
-    if (x->tg->sheetFmt != GPU_A4 || x->tg->cellWidth > 25 || x->tg->cellHeight > 31 || x->tg->sheetWidth & 7 ||
+    if (x->tg->sheetFmt >= sizeof XFP_BPP || !x->tg->cellWidth || !x->tg->cellHeight || x->tg->cellWidth > XFP_CELL || x->tg->cellHeight > XFP_CELL || x->tg->sheetWidth > 1024 || x->tg->sheetHeight > 1024 || x->tg->sheetWidth & 7 ||
         !xfc_tglp_ok(x->tg->nRows, x->tg->nLines) || !x->tg->sheetWidth || !x->tg->sheetHeight || x->tg->nSheets != nsheets || x->tg->sheetSize != sheet_size ||
-        (u32)(x->tg->sheetWidth >> 3) * 32 * ((x->tg->sheetHeight + 7) >> 3) > sheet_size) goto bad;
+        (u32)(x->tg->sheetWidth >> 3) * 8 * XFP_BPP[x->tg->sheetFmt] * ((x->tg->sheetHeight + 7) >> 3) > sheet_size) goto bad;
     /* section chains: every block, with all the entries libctru may index, must lie inside our copy; a block that does
      * not, or a corrupt (cyclic) chain, rejects the cache (xf_open then deletes and rebuilds it) */
     if (!(fi->cwdh = reloc_cwdh(x, cw))) goto bad;
@@ -284,16 +295,11 @@ int xf_glyph(int f, u16 c) {
 #define NSLOT (NCOL * (AH / SH))
 static C3D_Tex atlas;
 static bool atlas_ok;
-static struct { u32 key, used; u8 w, h; } slot[NSLOT];
+static struct { u32 key, used; u8 w, h; float kx, ky; } slot[NSLOT];   /* kx, ky: how much larger the letter really is */
 static u32 frame_no = 1;
 
 void xf_frame(void) { frame_no++; }
 
-static inline u32 tex_idx(u32 x, u32 y, u32 w) {
-    u32 m = (x & 1) | (y & 1) << 1 | (x & 2) << 1 | (y & 2) << 2 | (x & 4) << 2 | (y & 4) << 3;
-    return ((y >> 3) * (w >> 3) + (x >> 3)) * 64 + m;
-}
-static inline u32 a4_get(const u8 *b, u32 i) { return i & 1 ? b[i >> 1] >> 4 : b[i >> 1] & 15; }
 static inline void a4_set(u8 *b, u32 i, u32 v) { b[i >> 1] = i & 1 ? (b[i >> 1] & 15) | v << 4 : (b[i >> 1] & 0xF0) | v; }
 
 /* copy glyph g of font f into an atlas slot; returns slot index or -1 */
@@ -317,11 +323,9 @@ static int atlas_put(int f, int g) {
     int gx = (int)(p.texcoord.left * t->sheetWidth + 0.5f), gw = (int)((p.texcoord.right - p.texcoord.left) * t->sheetWidth + 0.5f);
     /* memory row 0 of a PICA texture is its top (t = 1): rows [r0, r1) = texcoord top..bottom */
     int r0 = (int)((1.0f - p.texcoord.top) * t->sheetHeight + 0.5f), r1 = (int)((1.0f - p.texcoord.bottom) * t->sheetHeight + 0.5f);
-    if (gw > SW - 1) gw = SW - 1;
-    if (r1 - r0 > SH - 1) r0 = r1 - (SH - 1);
     if (p.sheetIndex < 0 || p.sheetIndex >= t->nSheets || gx < 0 || gw <= 0 || gx + gw > t->sheetWidth || r0 < 0 ||
         r1 > t->sheetHeight || r1 <= r0) return -1;
-    u32 rowb = (t->sheetWidth >> 3) * 32, tr0 = r0 >> 3, tr1 = (r1 - 1) >> 3, need = (tr1 - tr0 + 1) * rowb;
+    u32 rowb = (t->sheetWidth >> 3) * 8 * XFP_BPP[t->sheetFmt], w = xfp_fit(gw, SW - 1), h = xfp_fit(r1 - r0, SH - 1), tr0 = r0 >> 3, tr1 = (r1 - 1) >> 3, need = (tr1 - tr0 + 1) * rowb;
     if (need > x->rd_cap) {
         free(x->rd);
         x->rd = malloc(need);
@@ -332,20 +336,22 @@ static int atlas_put(int f, int g) {
     u32 ax = (s % NCOL) * SW, ay = (s / NCOL) * SH;
     u8 *dst = atlas.data;
     for (u32 yy = 0; yy < SH; yy++)
-        for (u32 xx = 0; xx < SW; xx++) a4_set(dst, tex_idx(ax + xx, ay + yy, AW), 0);
-    for (int yy = r0; yy < r1; yy++)
-        for (int xx = 0; xx < gw; xx++)
-            a4_set(dst, tex_idx(ax + xx, ay + (yy - r0), AW), a4_get(x->rd, tex_idx(gx + xx, yy - tr0 * 8, t->sheetWidth)));
+        for (u32 xx = 0; xx < SW; xx++) a4_set(dst, xfp_idx(ax + xx, ay + yy, AW), 0);
+    for (u32 yy = 0; yy < h; yy++)
+        for (u32 xx = 0; xx < w; xx++)
+            a4_set(dst, xfp_idx(ax + xx, ay + yy, AW), xfp_at(x->rd, t->sheetFmt, t->sheetWidth, gx, r0 - tr0 * 8, gw, r1 - r0, w, h, xx, yy));
     C3D_TexFlush(&atlas);
 #ifdef UKBD_DEBUGLOG
     { u32 nz = 0, wz = 0; for (u32 i = 0; i < need; i++) nz += x->rd[i] != 0;
-      for (u32 yy = 0; yy < SH; yy++) for (u32 xx = 0; xx < SW; xx++) wz += a4_get(dst, tex_idx(ax + xx, ay + yy, AW)) != 0;
+      for (u32 yy = 0; yy < SH; yy++) for (u32 xx = 0; xx < SW; xx++) wz += xfp_get(dst, GPU_A4, xfp_idx(ax + xx, ay + yy, AW)) != 0;
       LOG("written %lu px, data %p fmt %d", wz, atlas.data, atlas.fmt);
       LOG("atlas %d: f%d g%d sheet %d gx %d gw %d r %d-%d nz %lu/%lu", s, f, g, p.sheetIndex, gx, gw, r0, r1, nz, need); }
 #endif
     slot[s].key = (u32)(f + 1) << 16 | g;
-    slot[s].w = gw;
-    slot[s].h = r1 - r0;
+    slot[s].w = w;
+    slot[s].h = h;
+    slot[s].kx = (float)gw / w;
+    slot[s].ky = (float)(r1 - r0) / h;
     return s;
 }
 
@@ -368,7 +374,7 @@ float xf_draw(int f, int g, float x, float y, float sx, float sy, float sys_base
     C2D_PlainImageTint(&tint, col, 1.0f);
     /* same baseline as the shared font run drawn at y */
     float top = y + sys_base - xf->tg->baselinePos * sy;
-    C2D_DrawImageAt(img, x + cw->left * sx, top, 0.5f, &tint, sx, sy);
+    C2D_DrawImageAt(img, x + cw->left * sx, top, 0.5f, &tint, sx * slot[s].kx, sy * slot[s].ky);
     return adv;
 }
 

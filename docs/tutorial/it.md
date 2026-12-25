@@ -90,7 +90,7 @@ Controlla che Enable game patching sia attivo e che i file siano direttamente in
 Tieni premuto il pulsante POWER per spegnerla. Nella cartella della tua regione devono esserci solo `code.bin` e `exheader.bin`. Elimina gli altri file che trovi lì, come `code.ips` o una cartella `romfs` di un'altra patch.
 
 **I caratteri sono illeggibili o appaiono come ?**  
-Elimina la cartella `3ds/ukbd/cache` e tocca di nuovo Salva in Multilingual Keyboard Settings. Se nella console manca un carattere necessario, l'app chiede prima conferma e poi installa quello originale dal server di aggiornamento di Nintendo (serve il Wi-Fi). È l'unico caso in cui scrive nella memoria della console, e un carattere già presente non viene mai sostituito.
+Elimina la cartella `3ds/ukbd/cache` e tocca di nuovo Salva in Multilingual Keyboard Settings. Se nella console manca un carattere necessario, l'app chiede prima conferma e poi installa quello originale dal server di aggiornamento di Nintendo (serve il Wi-Fi). Se il carattere coreano della console è stato sostituito con uno che la tastiera non può usare, l'app propone di ripristinare l'originale (funzione di prova). Solo in questi due casi scrive nella memoria della console, e solo con il tuo consenso.
 
 **Non appaiono kanji o parole cinesi**  
 Manca la cartella `3ds/ukbd/dict`. Copiala dallo zip.

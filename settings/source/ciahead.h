@@ -3,6 +3,7 @@
 #pragma once
 #include <stdbool.h>
 #include <stdint.h>
+#include <stdlib.h>
 #include <string.h>
 
 /* in the order of XF_* (xfont.h). size: of the only content; sha: SHA-256 of tmd.<version> */
@@ -17,6 +18,15 @@ static const FontTitle FONT_TITLE[4] = {
     {0x0004009B00014302ULL, 1024, 1856000, {0xe8, 0x0c, 0x51, 0x55, 0xe1, 0x05, 0xdc, 0x09, 0x7b, 0xcb, 0x68, 0x20, 0x54, 0x17, 0xea, 0x31,
         0xa1, 0x70, 0x4f, 0xd2, 0x79, 0x25, 0x2d, 0xff, 0x03, 0xe8, 0x09, 0xfc, 0xa1, 0xf8, 0xe9, 0x54}},
 };
+
+/* The Korean one again, for putting it back over another font: SHA-256 of its ticket, of its content as the server sends it, and the
+ * start of that of the font inside, unpacked */
+static const uint8_t KR_TICKET_SHA[32] = {0xd2, 0x2b, 0xf1, 0xb3, 0x32, 0x48, 0x0c, 0xc9, 0xc8, 0x6e, 0x74, 0xbf, 0xe9, 0x40, 0x65, 0xe7,
+    0xf5, 0xe2, 0x83, 0xf0, 0xdb, 0xe4, 0x13, 0xb9, 0xb9, 0x65, 0x75, 0xbd, 0x9d, 0xc4, 0x59, 0xbe};
+static const uint8_t KR_CONTENT_SHA[32] = {0x8b, 0xf8, 0x11, 0xaa, 0x0a, 0xc9, 0x34, 0x9b, 0xb2, 0x64, 0x8f, 0x22, 0x6e, 0xa4, 0x65, 0x71,
+    0x94, 0xdd, 0xdb, 0x19, 0xce, 0xf6, 0x48, 0xb0, 0xa0, 0xab, 0x71, 0xd0, 0xd6, 0x35, 0x00, 0x13};
+static const uint8_t KR_FONT_SHA[4] = {0x8e, 0x45, 0xf1, 0x95};
+#define KR_FONT_SIZE 1400192u
 
 static inline uint32_t ch_b32(const uint8_t *p) { return (uint32_t)p[0] << 24 | (uint32_t)p[1] << 16 | (uint32_t)p[2] << 8 | p[3]; }
 static inline uint64_t ch_b64(const uint8_t *p) { return (uint64_t)ch_b32(p) << 32 | ch_b32(p + 4); }
@@ -56,6 +66,36 @@ static inline void ch_sha256(const uint8_t *d, size_t n, uint8_t out[32]) {
     ch_block(h, t);
     if (end == 128) ch_block(h, t + 64);
     for (int k = 0; k < 32; k++) out[k] = (uint8_t)(h[k / 4] >> (24 - 8 * (k % 4)));
+}
+
+/* ---- LZ11, whole. NULL = no such file, or no memory */
+static inline uint8_t *ch_lz11(const uint8_t *d, size_t n, size_t *size) {
+    if (n < 4 || d[0] != 0x11) return NULL;
+    size_t m = d[1] | d[2] << 8 | d[3] << 16, p = 4, o = 0;
+    if (!m) { if (n < 8) return NULL; m = (d[4] | d[5] << 8 | d[6] << 16 | (size_t)d[7] << 24), p = 8; }
+    if (!m || m > 0x2000000) return NULL;
+    uint8_t *b = malloc(m);
+    if (!b) return NULL;
+    while (o < m) {
+        if (p >= n) goto bad;
+        int f = d[p++];
+        for (int i = 0; i < 8 && o < m; i++, f <<= 1) {
+            if (p >= n) goto bad;
+            if (!(f & 0x80)) { b[o++] = d[p++]; continue; }
+            if (n - p < 4 && n - p < (d[p] >> 4 == 0 ? 3u : d[p] >> 4 == 1 ? 4u : 2u)) goto bad;
+            size_t t = d[p] >> 4, len, dist;
+            if (t == 0) len = ((d[p] & 15) << 4 | d[p + 1] >> 4) + 0x11, dist = (d[p + 1] & 15) << 8 | d[p + 2], p += 3;
+            else if (t == 1) len = ((d[p] & 15) << 12 | d[p + 1] << 4 | d[p + 2] >> 4) + 0x111, dist = (d[p + 2] & 15) << 8 | d[p + 3], p += 4;
+            else len = t + 1, dist = (d[p] & 15) << 8 | d[p + 1], p += 2;
+            if (dist >= o || len > m - o) goto bad;
+            while (len--) b[o] = b[o - dist - 1], o++;
+        }
+    }
+    *size = m;
+    return b;
+bad:
+    free(b);
+    return NULL;
 }
 
 /* ---- CIA: header, certificates (CA, XS, CP), ticket, title list; the content follows.

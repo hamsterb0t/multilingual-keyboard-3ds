@@ -43,12 +43,13 @@ bool fontget_missing(int f) {
 static struct in_addr s_ip;
 static bool s_resolved;
 static u32 s_got, s_all;
+static u64 s_told;
 static void (*s_step)(int);
 
 static Result failed(int step) { return (Result)(0xE1000000u | (u32)step << 16 | (errno & 0xFFFF)); }
 static bool readable(int s) { struct pollfd p = {s, POLLIN, 0}; return poll(&p, 1, WAIT) > 0; }
 
-/* sink = 0: into buf (cap bytes). Otherwise buf holds CHUNK bytes and the data goes to that install from pos on, in whole
+/* sink = 0: into buf (cap bytes); s_step is told when want is given. Otherwise buf holds CHUNK bytes and the data goes to that install from pos on, in whole
  * CHUNKs: a real console takes the content only in aligned pieces (E0E083F2 otherwise). Exactly want bytes, if not 0. */
 static Result fetch(const char *path, u8 *buf, u32 cap, u32 *got, Handle sink, u64 pos, u32 want) {
     static char head[0x1000];
@@ -94,7 +95,10 @@ static Result fetch(const char *path, u8 *buf, u32 cap, u32 *got, Handle sink, u
         if (!k) { if (haslen) { errno = 0; r = failed(5); } break; }   /* closed before the end */
         total += (u32)k;
         if (want && total > want) { r = -2; break; }
-        if (!sink) continue;
+        if (!sink) {
+            if (want && s_step && osGetTime() - s_told > 200) s_told = osGetTime(), s_step((int)((u64)total * 100 / want));
+            continue;
+        }
         fill += (u32)k, s_got += (u32)k;
         if (fill == CHUNK || (haslen && total == len)) {
             u32 w = 0;
@@ -155,23 +159,38 @@ static FgResult install(const FontTitle *t, u8 *buf, Result *code) {
     return R_FAILED(*code = AM_FinishCiaInstall(cia)) ? FG_INSTALL : FG_OK;
 }
 
+/* the socket service for the downloads */
+static u32 *s_soc;
+static bool s_ac;
+static Result net_open(void) {
+    s_resolved = false;
+    s_ac = R_SUCCEEDED(acInit());
+    if (s_ac) online();
+    s_soc = memalign(0x1000, SOC_SIZE);
+    Result r = s_soc ? socInit(s_soc, SOC_SIZE) : -1;
+    if (R_FAILED(r)) { free(s_soc); if (s_ac) acExit(); }
+    return r;
+}
+static void net_close(void) {
+    socExit();
+    free(s_soc);
+    if (s_ac) acExit();
+}
+static bool nand_full(u32 need, Result *code) {
+    FS_ArchiveResource res;
+    return R_FAILED(*code = FSUSER_GetArchiveResource(&res, SYSTEM_MEDIATYPE_CTR_NAND)) || (u64)res.freeClusters * res.clusterSize < need + 0x400000ULL;
+}
+
 FgResult fontget_install(u32 mask, void (*step)(int), Result *code) {
     FgResult r = FG_OK;
-    FS_ArchiveResource res;
     *code = 0;
-    s_step = step, s_got = s_all = 0, s_resolved = false;
+    s_step = step, s_got = s_all = 0;
     if (R_FAILED(*code = amInit())) return FG_INSTALL;
     for (int f = 0; f < NF; f++) if (mask >> f & 1) { if (absent(FONT_TITLE[f].tid)) s_all += FONT_TITLE[f].size; else mask &= ~(1u << f); }
     if (!mask) { amExit(); return FG_OK; }
-    if (R_FAILED(*code = FSUSER_GetArchiveResource(&res, SYSTEM_MEDIATYPE_CTR_NAND)) || (u64)res.freeClusters * res.clusterSize < s_all + 0x400000ULL) {
-        amExit();
-        return FG_SPACE;
-    }
-    bool ac = R_SUCCEEDED(acInit());
-    if (ac) online();
-    u32 *soc = memalign(0x1000, SOC_SIZE);
+    if (nand_full(s_all, code)) { amExit(); return FG_SPACE; }
     u8 *buf = malloc(CHUNK);
-    *code = soc && buf ? socInit(soc, SOC_SIZE) : -1;
+    *code = buf ? net_open() : -1;
     if (R_FAILED(*code)) r = FG_NET;
     else {
         for (int f = 0; f < NF && r == FG_OK; f++) {
@@ -184,11 +203,144 @@ FgResult fontget_install(u32 mask, void (*step)(int), Result *code) {
                 svcSleepThread(1000000000LL);
             }
         }
-        socExit();
+        net_close();
     }
     free(buf);
-    free(soc);
-    if (ac) acExit();
+    amExit();
+    return r;
+}
+
+/* ---- the original Korean font over another one (as in the FontSwap app, app/source/fontfix.c) */
+#define KR 2   /* in FONT_TITLE */
+
+typedef enum { LOOK_UNKNOWN, LOOK_ORIGINAL, LOOK_OLD /* as long as the original: may be that of the older title version 0 */, LOOK_OTHER } Look;
+static bool s_whole;   /* kr_look() read the whole file */
+static bool room(void) {   /* memory for two fonts: without it the original could look like another one */
+    void *p = malloc(0xC00000);
+    free(p);
+    return p;
+}
+static Look kr_look(void) {
+    s_whole = false;
+    if (R_FAILED(romfsMountFromTitle(FONT_TITLE[KR].tid, MEDIATYPE_NAND, "krft"))) return LOOK_UNKNOWN;
+    Look out = LOOK_UNKNOWN;
+    FILE *f = fopen("krft:/cbf_ko-Hang-KR.bcfnt.lz", "rb");
+    long n = f && !fseek(f, 0, SEEK_END) ? ftell(f) : -1;
+    u8 *b = n > 0 && n < 0x1000000 ? malloc((size_t)n) : NULL;
+    if (b && !fseek(f, 0, SEEK_SET) && fread(b, 1, (size_t)n, f) == (size_t)n) {   /* one that cannot be read may well be the original */
+        size_t m = 0;
+        u8 h[32], *u = n > 0x80 && !memcmp(b, "CFNT", 4) ? b : ch_lz11(b, (size_t)n, &m);   /* some put it there as it is */
+        if (u == b) m = (size_t)n;
+        out = LOOK_OTHER, s_whole = true;
+        if (u && m == KR_FONT_SIZE) ch_sha256(u, m, h), out = memcmp(h, KR_FONT_SHA, 4) ? LOOK_OLD : LOOK_ORIGINAL;
+        if (u != b) free(u);
+    }
+    free(b);
+    if (f) fclose(f);
+    romfsUnmount("krft");
+    return out;
+}
+bool fontget_kr_replaced(void) {
+    FS_ArchiveResource res;   /* a full SD Card is another problem: the font may be fine, only its copy cannot be made */
+    if (R_SUCCEEDED(FSUSER_GetArchiveResource(&res, SYSTEM_MEDIATYPE_SD)) && (u64)res.freeClusters * res.clusterSize < 0x800000) return false;
+    return room() && kr_look() == LOOK_OTHER;
+}
+/* A list of titles alone does not say what the console has: a title can be there and be damaged, or be listed late.
+ * 2 = the original can be read, 1 = another font is there and whole, 0 = neither */
+static int kr_now(void) {
+    int s = 0;
+    for (int k = 0; k < 3 && !s; k++) {
+        if (k) svcSleepThread(300000000LL);
+        s = kr_look() == LOOK_ORIGINAL ? 2 : s_whole;
+    }
+    return s;
+}
+
+/* downloaded and checked. Kept while the console is without the font: no Wi-Fi is needed to try again. */
+static u8 *s_kr, s_krhead[CIA_HEAD];
+
+static FgResult kr_get(Result *code) {
+    static u8 tmd[0x2000], cetk[0x1000];
+    const FontTitle *t = &FONT_TITLE[KR];
+    char url[64];
+    u8 h[32], k[32];
+    u32 nt = 0, nk = 0, n = 0, id = 0;
+    snprintf(url, sizeof url, "%016llX/tmd.%u", t->tid, t->version);
+    if (R_FAILED(*code = fetch(url, tmd, sizeof tmd, &nt, 0, 0, 0))) return FG_NET;
+    snprintf(url, sizeof url, "%016llX/cetk", t->tid);
+    if (R_FAILED(*code = fetch(url, cetk, sizeof cetk, &nk, 0, 0, 0))) return FG_NET;
+    ch_sha256(tmd, nt, h), ch_sha256(cetk, nk, k);
+    if (memcmp(h, t->sha, 32) || memcmp(k, KR_TICKET_SHA, 32) || !cia_head(s_krhead, tmd, nt, cetk, nk, t, &id)) return FG_SERVER;
+    snprintf(url, sizeof url, "%016llX/%08lX", t->tid, (u32)id);
+    if (R_FAILED(*code = fetch(url, s_kr, t->size, &n, 0, 0, t->size))) return FG_NET;
+    if (n != t->size) { *code = (Result)0xE1050000u; return FG_NET; }
+    ch_sha256(s_kr, n, h);
+    if (memcmp(h, KR_CONTENT_SHA, 32)) { *code = (Result)0xE1080000u; return FG_NET; }   /* damaged on the way */
+    return FG_OK;
+}
+
+/* Gives it to the system. over: with the call that replaces a title. */
+static Result kr_put(bool over) {
+    Handle cia;
+    u32 w = 0, size = FONT_TITLE[KR].size;
+    Result r = over ? AM_StartCiaInstallOverwrite(&cia, MEDIATYPE_NAND) : AM_StartCiaInstall(MEDIATYPE_NAND, &cia);
+    if (R_FAILED(r)) return r;
+    r = FSFILE_Write(cia, &w, 0, s_krhead, CIA_HEAD, 0);
+    if (R_SUCCEEDED(r) && w != CIA_HEAD) r = -3;
+    for (u32 at = 0; R_SUCCEEDED(r) && at < size; at += CHUNK) {
+        u32 k = size - at < CHUNK ? size - at : CHUNK;
+        r = FSFILE_Write(cia, &w, CIA_HEAD + at, s_kr + at, k, 0);
+        if (R_SUCCEEDED(r) && w != k) r = -3;
+    }
+    if (R_FAILED(r)) { AM_CancelCIAInstall(cia); return r; }
+    return AM_FinishCiaInstall(cia);
+}
+
+static bool power_low(void) {
+    u8 level = 5, charging = 0;
+    bool plug = false;
+    if (R_FAILED(ptmuInit())) return false;   /* unknown */
+    Result r = PTMU_GetBatteryLevel(&level);
+    PTMU_GetBatteryChargeState(&charging);
+    PTMU_GetAdapterState(&plug);
+    ptmuExit();
+    return R_SUCCEEDED(r) && level < 2 && !charging && !plug;
+}
+
+FgResult fontget_restore_kr(void (*step)(int), Result *code) {
+    FgResult r = FG_OK;
+    const u64 tid = FONT_TITLE[KR].tid;
+    *code = 0;
+    s_step = step;
+    if (R_FAILED(*code = amInit())) return s_kr ? FG_LOST : FG_INSTALL;
+    if (!s_kr) {   /* not while the console is without the font: then only installing helps */
+        if (!room()) r = FG_INSTALL, *code = -1;
+        else if (power_low()) r = FG_POWER;
+        else if (nand_full(FONT_TITLE[KR].size, code)) r = FG_SPACE;
+        else if (!(s_kr = malloc(FONT_TITLE[KR].size))) r = FG_INSTALL, *code = -1;
+        else if (R_FAILED(*code = net_open())) r = FG_NET;
+        else {
+            for (int again = 0; again < 3; again++) {   /* a weak connection: once more */
+                if (again) svcSleepThread(1000000000LL);
+                r = kr_get(code);
+                if (r != FG_NET) break;
+            }
+            net_close();
+        }
+    }
+    if (r == FG_OK) {   /* everything is in memory and checked before the console is asked to change anything */
+        int now = 1;
+        if (step) step(100);
+        for (int k = 0; k < 5 && now != 2; k++) {
+            if (k > 1 && now == 1) break;   /* the old font is still there and whole: both ways were tried */
+            if (k) svcSleepThread(500000000LL);
+            *code = kr_put(!(k & 1) && !absent(tid));
+            now = kr_now();
+            if (R_SUCCEEDED(*code) && now != 2) *code = (Result)0xE1090000u;
+        }
+        r = now == 2 ? FG_OK : now ? FG_INSTALL : FG_LOST;
+    }
+    if (r != FG_LOST) free(s_kr), s_kr = NULL;
     amExit();
     return r;
 }

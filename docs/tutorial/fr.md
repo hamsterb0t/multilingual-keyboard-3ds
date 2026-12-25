@@ -90,7 +90,7 @@ Vérifiez que l'option Enable game patching est activée et que les fichiers se 
 Maintenez le bouton POWER pour l'éteindre. Le dossier de votre région ne doit contenir que `code.bin` et `exheader.bin`. Supprimez les autres fichiers, comme `code.ips` ou un dossier `romfs` d'un autre patch.
 
 **Des caractères s'affichent mal ou sous forme de « ? »**  
-Supprimez le dossier `3ds/ukbd/cache`, puis touchez de nouveau Sauvegarder dans Multilingual Keyboard Settings. Si une police nécessaire manque sur la console, l'application demande d'abord votre accord, puis installe celle d'origine depuis le serveur de mise à jour de Nintendo (Wi-Fi requis). C'est le seul cas où elle écrit dans la mémoire de la console, et une police déjà présente n'est jamais remplacée.
+Supprimez le dossier `3ds/ukbd/cache`, puis touchez de nouveau Sauvegarder dans Multilingual Keyboard Settings. Si une police nécessaire manque sur la console, l'application demande d'abord votre accord, puis installe celle d'origine depuis le serveur de mise à jour de Nintendo (Wi-Fi requis). Si la police coréenne de la console a été remplacée par une autre que le clavier ne peut pas utiliser, l'application propose de rétablir celle d'origine (fonction en test). Ce sont les seuls cas où elle écrit dans la mémoire de la console, et seulement avec votre accord.
 
 **Aucun kanji ni mot chinois n'apparaît**  
 Le dossier `3ds/ukbd/dict` est manquant. Copiez-le depuis l'archive.

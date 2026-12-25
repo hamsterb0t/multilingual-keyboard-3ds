@@ -119,9 +119,11 @@ static bool save(void) {
 
 /* The keyboard applet cannot hold another whole system font, so it reads glyphs from SD caches of the console's
  * own fonts (applet/source/xfont.c). Build the ones the enabled methods need now, instead of on the first use. */
-typedef enum { NOTE_NONE, NOTE_SAVING, NOTE_SAVED, NOTE_SAVED_NOFONT, NOTE_FAILED, NOTE_ASK, NOTE_GETTING, NOTE_NOWIFI, NOTE_NONAND, NOTE_NOGET } Note;
+typedef enum { NOTE_NONE, NOTE_SAVING, NOTE_SAVED, NOTE_SAVED_NOFONT, NOTE_FAILED, NOTE_ASK, NOTE_GETTING, NOTE_NOWIFI, NOTE_NONAND, NOTE_NOGET,
+               NOTE_ASKFIX, NOTE_LOST, NOTE_FIXED, NOTE_NOPOWER, NOTE_NOFIX } Note;
 static u32 lacking;     /* 1 << XF_*: fonts to ask about, not in this console and no copy on the SD */
 static bool declined;   /* asked once: not again until the app is started anew */
+static bool replaced, keep;   /* the console has another Korean font, which cannot be used; the user keeps it */
 /* the font can be drawn afterwards: a cache that opens, a cache made now (tried twice), or FontSwap's file */
 static bool font_ready(int f, int *built) {
     if (xf_cached(f) && xf_usable(f)) return true;
@@ -142,12 +144,17 @@ static Note save_all(char *msg, size_t n) {
     need[xf_own()] = false;
     int built = 0, failed = 0;
     lacking = 0;
+    replaced = false;
     for (int f = 0; f < XF_N; f++)
-        if (need[f] && !font_ready(f, &built)) { failed++; if (fontget_missing(f)) lacking |= 1u << f; }
+        if (need[f] && !font_ready(f, &built)) {
+            failed++;
+            if (fontget_missing(f)) lacking |= 1u << f;
+            else if (f == XF_KR && !keep) replaced = fontget_kr_replaced();
+        }
     if (failed) snprintf(msg, n, "! sdmc:/3ds/ukbd/cache (%d)", failed);
     else if (built) snprintf(msg, n, "sdmc:/3ds/ukbd/config.ini, cache (+%d)", built);
     else snprintf(msg, n, "sdmc:/3ds/ukbd/config.ini");
-    return !failed ? NOTE_SAVED : lacking && !declined ? NOTE_ASK : NOTE_SAVED_NOFONT;
+    return !failed ? NOTE_SAVED : lacking && !declined ? NOTE_ASK : replaced ? NOTE_ASKFIX : NOTE_SAVED_NOFONT;
 }
 
 /* per character: the console's fonts in turn (a regular app can hold them all; NULL = shared font) */
@@ -223,15 +230,21 @@ static void text_mid(float x, float y, float s, float max, u32 col, const char *
 #define ASK_Y 140
 #define ASK_W 140
 #define ASK_H 40
+#define FIX_X 20       /* the buttons of the other question, one below the other */
+#define FIX_Y1 124
+#define FIX_Y2 162
+#define FIX_W 280
+#define FIX_H 32
 static void draw_note(Note note) {
     static const struct { UiStr head, more; } N[] = {
         [NOTE_SAVING] = {S_SAVING, S_WAIT}, [NOTE_SAVED] = {S_SAVED, S_NEXT},
         [NOTE_SAVED_NOFONT] = {S_SAVED, S_NOFONT}, [NOTE_FAILED] = {S_FAILED, S_SDCARD},
         [NOTE_ASK] = {S_ASK, S_ASKGET}, [NOTE_GETTING] = {S_GETTING, S_POWER},
         [NOTE_NOWIFI] = {S_GETFAIL, S_WIFI}, [NOTE_NONAND] = {S_GETFAIL, S_NANDFULL}, [NOTE_NOGET] = {S_GETFAIL, S_NOFONT},
+        [NOTE_FIXED] = {S_RDONE, S_NEXT}, [NOTE_NOPOWER] = {S_RFAIL, S_ELOW}, [NOTE_NOFIX] = {S_RFAIL, S_NOFONT},
     };
     if (note == NOTE_NONE) return;
-    const u32 edge = note == NOTE_FAILED || note >= NOTE_NOWIFI ? C2D_Color32(210, 60, 50, 255) : note == NOTE_SAVING || note == NOTE_GETTING ? C2D_Color32(140, 140, 140, 255) : C2D_Color32(70, 190, 170, 255);
+    const u32 edge = note == NOTE_FAILED || (note >= NOTE_NOWIFI && note != NOTE_ASKFIX && note != NOTE_FIXED) ? C2D_Color32(210, 60, 50, 255) : note == NOTE_SAVING || note == NOTE_GETTING ? C2D_Color32(140, 140, 140, 255) : C2D_Color32(70, 190, 170, 255);
     C2D_DrawRectSolid(0, 0, 0.5f, 320, 240, C2D_Color32(0, 0, 0, 90));
     if (note == NOTE_ASK) {
         const u32 ink = C2D_Color32(40, 40, 40, 255), white = C2D_Color32(255, 255, 255, 255);
@@ -253,6 +266,27 @@ static void draw_note(Note note) {
         text_mid(ASK_X1 + ASK_W / 2, ASK_Y + 10, 0.55f, ASK_W - 8, ink, b);
         snprintf(b, sizeof b, "A  %s", tr(S_GET));
         text_mid(ASK_X2 + ASK_W / 2, ASK_Y + 10, 0.55f, ASK_W - 8, white, b);
+        return;
+    }
+    if (note == NOTE_ASKFIX || note == NOTE_LOST) {
+        const u32 ink = C2D_Color32(40, 40, 40, 255), white = C2D_Color32(255, 255, 255, 255);
+        char b[200];
+        C2D_DrawRectSolid(6, 36, 0.5f, 308, 168, edge);
+        C2D_DrawRectSolid(9, 39, 0.5f, 302, 162, white);
+        text_mid(160, 48, 0.6f, 290, edge, tr(note == NOTE_LOST ? S_LOST1 : S_RQ1));
+        if (note == NOTE_LOST) text_mid(160, 78, 0.5f, 290, ink, tr(S_LOST2));
+        else {
+            text_mid(160, 72, 0.45f, 290, ink, tr(S_NOFONT));
+            text_mid(160, 88, 0.45f, 290, ink, tr(S_RQ2));
+            text_mid(160, 104, 0.45f, 290, C2D_Color32(210, 60, 50, 255), tr(S_RQ4));
+        }
+        C2D_DrawRectSolid(FIX_X, FIX_Y1, 0.5f, FIX_W, FIX_H, edge);
+        snprintf(b, sizeof b, "X  %s", tr(S_RGET));
+        text_mid(160, FIX_Y1 + 7, 0.55f, FIX_W - 8, white, b);
+        if (note == NOTE_LOST) return;   /* nothing else until the console has its font again */
+        C2D_DrawRectSolid(FIX_X, FIX_Y2, 0.5f, FIX_W, FIX_H, C2D_Color32(225, 225, 218, 255));
+        snprintf(b, sizeof b, "B  %s", tr(S_LATER));
+        text_mid(160, FIX_Y2 + 7, 0.55f, FIX_W - 8, ink, b);
         return;
     }
     C2D_DrawRectSolid(26, 68, 0.5f, 268, 84, edge);
@@ -302,6 +336,37 @@ static Note get_fonts(char *msg, size_t n) {
     if (failed) { snprintf(msg, n, "! sdmc:/3ds/ukbd/cache (%d)", failed); return NOTE_SAVED_NOFONT; }
     snprintf(msg, n, "sdmc:/3ds/ukbd/config.ini, cache (+%d)", built);
     return NOTE_SAVED;
+}
+/* the original Korean font in place of one that cannot be used. HOME and sleep stay off while the console has no Korean font */
+static Note fix_font(char *msg, size_t n) {
+    Result code = 0;
+    int built = 0;
+    aptSetHomeAllowed(false);
+    aptSetSleepAllowed(false);
+    get_step(0);
+    FgResult r = fontget_restore_kr(get_step, &code);
+    if (r == FG_LOST) { snprintf(msg, n, "! %08lX", (u32)code); return NOTE_LOST; }
+    bool ok = r == FG_OK, cached = true;
+    if (ok) {
+        replaced = false;
+        xf_forget(XF_KR);
+        cached = font_ready(XF_KR, &built);
+        if (sf[XF_KR]) C2D_FontFree(sf[XF_KR]);
+        cfguInit();
+        sf[XF_KR] = C2D_FontLoadSystem(FR[XF_KR]);
+        cfguExit();
+        sf_ok[XF_KR] = sf[XF_KR] != NULL;
+        memset(font_of, 0, sizeof font_of);
+    }
+    aptSetSleepAllowed(true);
+    aptSetHomeAllowed(true);
+    if (ok) {
+        if (cached) snprintf(msg, n, "sdmc:/3ds/ukbd/config.ini, cache (+%d)", built);
+        else snprintf(msg, n, "! sdmc:/3ds/ukbd/cache");
+        return NOTE_FIXED;
+    }
+    snprintf(msg, n, "! %08lX (%d)", (u32)code, r);
+    return r == FG_NET ? NOTE_NOWIFI : r == FG_SPACE ? NOTE_NONAND : r == FG_POWER ? NOTE_NOPOWER : NOTE_NOFIX;
 }
 
 /* the list of this app's languages over the bottom screen: 0 = follow the console, then two columns of six */
@@ -390,13 +455,20 @@ int main(void) {
     while (aptMainLoop()) {
         hidScanInput();
         u32 down = hidKeysDown();
-        bool get = false, answered = false;
+        bool get = false, answered = false, fix = false;
         if (note == NOTE_ASK) {   /* stays until it is answered */
             touchPosition tp = {0};
             if (down & KEY_TOUCH) hidTouchRead(&tp);
             bool on = (down & KEY_TOUCH) && tp.py >= ASK_Y && tp.py < ASK_Y + ASK_H;
             get = down & KEY_A || (on && tp.px >= ASK_X2 && tp.px < ASK_X2 + ASK_W);
             answered = get || down & KEY_B || (on && tp.px >= ASK_X1 && tp.px < ASK_X1 + ASK_W);
+            down = 0;
+        } else if (note == NOTE_ASKFIX || note == NOTE_LOST) {
+            touchPosition tp = {0};
+            if (down & KEY_TOUCH) hidTouchRead(&tp);
+            bool on = (down & KEY_TOUCH) && tp.px >= FIX_X && tp.px < FIX_X + FIX_W;
+            fix = down & KEY_X || (on && tp.py >= FIX_Y1 && tp.py < FIX_Y1 + FIX_H);
+            if (note == NOTE_ASKFIX && !fix && (down & KEY_B || (on && tp.py >= FIX_Y2 && tp.py < FIX_Y2 + FIX_H))) answered = keep = true;
             down = 0;
         } else if (note && (down || osGetTime() >= note_end)) note = NOTE_NONE;
         if (lang_sel >= 0) {
@@ -490,14 +562,17 @@ int main(void) {
             gspWaitForVBlank();
             gspWaitForVBlank();
             note = save_all(status, sizeof status);
-        } else if (answered) {
+        } else if (fix) note = fix_font(status, sizeof status);
+        else if (answered && note == NOTE_ASKFIX) note = NOTE_SAVED_NOFONT;
+        else if (answered) {
             if (get) note = get_fonts(status, sizeof status);
             else declined = true, note = NOTE_SAVED_NOFONT;
+            if (replaced && !keep && (note == NOTE_SAVED || note == NOTE_SAVED_NOFONT)) note = NOTE_ASKFIX;   /* the other question */
         } else continue;
-        if (note != NOTE_ASK) {
+        if (note != NOTE_ASK && note != NOTE_ASKFIX && note != NOTE_LOST) {
             if (try_after) {   /* saved is what opening the keyboard shows anyway; bad news waits until it closes */
                 try_keyboard();
-                if (note == NOTE_SAVED) note = NOTE_NONE;
+                if (note == NOTE_SAVED || note == NOTE_FIXED) note = NOTE_NONE;
             }
             note_end = osGetTime() + (note == NOTE_SAVED ? NOTE_MS : 2 * NOTE_MS);
         }

@@ -90,7 +90,7 @@ Prüfe, ob Enable game patching eingeschaltet ist und ob die Dateien direkt in `
 Halte den POWER-Knopf gedrückt, um es auszuschalten. Im Ordner deiner Region dürfen nur `code.bin` und `exheader.bin` liegen. Lösche andere Dateien dort, etwa `code.ips` oder einen Ordner `romfs` eines anderen Patches.
 
 **Zeichen werden falsch angezeigt oder erscheinen als ?**  
-Lösche den Ordner `3ds/ukbd/cache` und tippe in Multilingual Keyboard Settings noch einmal auf Speichern. Fehlt auf dem System eine Schrift, die die App braucht, fragt sie zuerst und installiert dann das Original von Nintendos Update-Server (WLAN nötig). Nur dann schreibt sie in den Systemspeicher, und eine vorhandene Schrift wird nie ersetzt.
+Lösche den Ordner `3ds/ukbd/cache` und tippe in Multilingual Keyboard Settings noch einmal auf Speichern. Fehlt auf dem System eine Schrift, die die App braucht, fragt sie zuerst und installiert dann das Original von Nintendos Update-Server (WLAN nötig). Wurde die koreanische Schrift des Systems durch eine andere ersetzt, die die Tastatur nicht nutzen kann, bietet die App an, das Original wiederherzustellen (Testfunktion). Nur in diesen beiden Fällen schreibt sie in den Systemspeicher, und nur mit deiner Zustimmung.
 
 **Es erscheinen keine Kanji oder chinesischen Wörter**  
 Der Ordner `3ds/ukbd/dict` fehlt. Kopiere ihn aus der Zip-Datei.

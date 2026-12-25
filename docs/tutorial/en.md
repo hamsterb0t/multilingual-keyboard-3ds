@@ -90,7 +90,7 @@ Check that Enable game patching is on, and that the files are in `luma/titles/` 
 Hold down the POWER button to turn the console off. The folder for your region must contain only `code.bin` and `exheader.bin`. Delete any other files there, such as `code.ips` or a `romfs` folder from another patch.
 
 **Letters look broken or appear as ?**  
-Delete the folder `3ds/ukbd/cache`, then touch Save in Multilingual Keyboard Settings again. If a font the app needs is missing from the console, the app asks first and then installs Nintendo's original one from its update server (Wi-Fi needed). This is the only time it writes to the console's memory, and a font that is there is never replaced.
+Delete the folder `3ds/ukbd/cache`, then touch Save in Multilingual Keyboard Settings again. If a font the app needs is missing from the console, the app asks first and then installs Nintendo's original one from its update server (Wi-Fi needed). If the console's Korean font was replaced by another one that the keyboard cannot use, the app offers to restore the original (test feature). These are the only times it writes to the console's memory, and only after you agree.
 
 **No kanji or Chinese words appear**  
 The folder `3ds/ukbd/dict` is missing. Copy it from the zip.

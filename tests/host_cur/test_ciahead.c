@@ -19,6 +19,15 @@ int main(int argc, char **argv) {
     static const uint8_t abc[4] = {0xba, 0x78, 0x16, 0xbf}, two[4] = {0x24, 0x8d, 0x6a, 0x61};
     ch_sha256((const uint8_t *)"abc", 3, h); CHECK(!memcmp(h, abc, 4));
     ch_sha256((const uint8_t *)"abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq", 56, h); CHECK(!memcmp(h, two, 4));
+    /* LZ11: plain bytes, then a copy of 5 from 3 back; cut anywhere or pointing before the start = NULL */
+    static const uint8_t lz[] = {0x11, 8, 0, 0, 0x10, 'a', 'b', 'c', 0x40, 0x02};
+    size_t m = 0;
+    uint8_t *u = ch_lz11(lz, sizeof lz, &m);
+    CHECK(u && m == 8 && !memcmp(u, "abcabcab", 8));
+    free(u);
+    for (size_t i = 0; i < sizeof lz; i++) { uint8_t *c = malloc(i + 1); memcpy(c, lz, i); CHECK(!ch_lz11(c, i, &m)); free(c); }
+    static const uint8_t far[] = {0x11, 8, 0, 0, 0x10, 'a', 'b', 'c', 0x40, 0x03};
+    CHECK(!ch_lz11(far, sizeof far, &m) && !ch_lz11((const uint8_t *)"CFNT....", 8, &m));
     const FontTitle *t = &FONT_TITLE[2];
     uint32_t id = 0;
     for (size_t i = 0; i < sizeof tmd; i++) tmd[i] = (uint8_t)(i * 7);
