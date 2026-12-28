@@ -1537,16 +1537,43 @@ static int lang_bar_hit(int px, int py) {
     return -1;
 }
 
+/* candidates that fit on the page starting at `first` (the same measuring as draw_candidates) */
+static size_t cand_fit(size_t first, void *arg) {
+    (void)arg;
+    float x = cand_x0(), a, end;
+    lang_bar_span(&a, &end);
+    size_t i = first;
+    for (; i < ncand; i++) {
+        u16 b[64];
+        size_t n = ime_cand_get(&cands, i, b, 64);
+        float w = text_cb(0, 0, 15, 18, b, n, 0, true);
+        if (x + w > end) break;
+        x += w + 10;
+    }
+    return i - first;
+}
+/* -1 = P_transL, +1 = P_transR, 0 = neither */
+static int cand_arrow_hit(int px, int py) {
+    static const char *const arrow[] = {"P_transL", "P_transR"};
+    for (int k = 0; k < 2; k++) {
+        int i = lyt_find(&L_trans, arrow[k]);
+        float x0, y0, x1, y1;
+        if (i < 0) continue;
+        lyt_rect(&L_trans, i, &x0, &y0, &x1, &y1);
+        if (px >= x0 && px < x1 && py >= y0 && py < y1) return k ? 1 : -1;
+    }
+    return 0;
+}
 static void draw_candidates(void) {
     if (!have_trans || !ncand) return;
     float x = cand_x0(), a, end;
     lang_bar_span(&a, &end);   /* stop before the page arrows */
     u32 col = C2D_Color32(255, 255, 255, 255);
-    for (size_t i = cand_first; i < ncand; i++) {
+    size_t nshow = cand_fit(cand_first, NULL);
+    for (size_t i = cand_first; i < cand_first + nshow; i++) {
         u16 b[64];
         size_t n = ime_cand_get(&cands, i, b, 64);
         float w = text_cb(0, 0, 15, 18, b, n, 0, true);
-        if (x + w > end) break;
         text_cb(x, 60, 15, 18, b, n, col, false);
         x += w + 10;
     }
@@ -2299,14 +2326,18 @@ int main(void) {
             } else if ((bi = lang_bar_hit(tp.px, tp.py)) >= 0) {
                 dbg("lang bar -> %s", IMS[bi].id);
                 if (bi != im) { key_snd(SND_TAB); set_im(bi); reload(); }
+            } else if (have_trans && ncand && st.type != SWKBD_TYPE_NUMPAD && !sym_tab && tp.py >= 58 && tp.py < 80
+                       && (bi = cand_arrow_hit(tp.px, tp.py))) {
+                key_snd(SND_TAB);
+                cand_first = ui_cand_page(cand_first, ncand, bi, cand_fit, NULL);   /* P_transL/R: page the candidates */
             } else if (have_trans && ncand && tp.py >= 58 && tp.py < 80) {
                 float x = cand_x0(), a, end;
                 lang_bar_span(&a, &end);
-                for (size_t i = cand_first; i < ncand; i++) {
+                size_t nshow = cand_fit(cand_first, NULL);
+                for (size_t i = cand_first; i < cand_first + nshow; i++) {
                     u16 b[64];
                     size_t n = ime_cand_get(&cands, i, b, 64);
                     float w = text_cb(0, 0, 15, 18, b, n, 0, true);
-                    if (x + w > end) break;
                     if (tp.px >= x - 5 && tp.px < x + w + 5) { snd_play(SND_CANDIDATE); ime_cand_select(&ime, &cands, i); take_commit(); refresh_cands(); break; }
                     x += w + 10;
                 }

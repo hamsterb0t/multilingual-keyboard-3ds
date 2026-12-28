@@ -2,6 +2,8 @@
 #ifndef UKBD_UILOGIC_H
 #define UKBD_UILOGIC_H
 
+#include <stddef.h>
+
 /* Text cursor, as DecorCursor / DecorCursor_blink of the stock layouts: 1 x 20 px, its right edge at the insertion point and
  * 1 px above the line box; shown for 30 of 62 frames. Not shown while the caller's grey hint text stands in the empty line
  * (eight native stock captures over more than one blink). */
@@ -51,6 +53,37 @@ static inline float ui_box_y(const UiBoxes *b, int i) { return b->y0 + 24.0f * b
 static inline float ui_box_cursor(const UiBoxes *b, int at, float reading_w) {
     if (reading_w > 0) return ui_box_x(b, at >= b->n ? b->n - 1 : at) + ui_round(reading_w) - 2;
     return at >= b->n ? ui_box_x(b, b->n - 1) + b->pitch - 2 : ui_box_x(b, at);
+}
+
+/* Candidate strip paging: fit(first, arg) is how many candidates fit on a page starting at first.  A result of 0 is
+ * treated as 1, so one very wide candidate cannot stop the arrows.  step > 0 = next page, step < 0 = previous page;
+ * both wrap.  Returns the new first candidate (0 when there are no candidates). */
+typedef size_t (*UiCandFit)(size_t first, void *arg);
+static inline size_t ui_cand_page(size_t first, size_t count, int step, UiCandFit fit, void *arg) {
+    if (!count) return 0;
+    if (step > 0) {
+        size_t n = fit(first, arg);
+        if (!n) n = 1;
+        return first + n < count ? first + n : 0;   /* last page: back to the first */
+    }
+    if (step == 0) return first;
+    if (first == 0) {                               /* on the first page: its predecessor is the last page */
+        size_t s = 0;
+        for (;;) {
+            size_t n = fit(s, arg);
+            if (!n) n = 1;
+            if (s + n >= count) return s;
+            s += n;
+        }
+    }
+    size_t s = 0;
+    while (s < first) {
+        size_t n = fit(s, arg);
+        if (!n) n = 1;
+        if (s + n >= first) return s;
+        s += n;
+    }
+    return s;
 }
 
 #endif

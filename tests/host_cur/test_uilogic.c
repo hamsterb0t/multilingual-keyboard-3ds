@@ -2,6 +2,22 @@
 #include <stdio.h>
 #include "uilogic.h"
 
+static size_t fit_4(size_t first, void *arg) { (void)first; (void)arg; return 4; }
+static size_t fit_all(size_t first, void *arg) { (void)first; (void)arg; return 99; }
+static size_t fit_none(size_t first, void *arg) { (void)first; (void)arg; return 0; }
+/* differing widths, as in the strip: pages may hold different numbers of candidates */
+static size_t fit_var(size_t first, void *arg) {
+    (void)arg;
+    static const float width[] = {6, 6, 14, 2, 2, 2, 2, 2, 2, 2};
+    float x = 0;
+    size_t i = first;
+    for (; i < sizeof width / sizeof width[0]; i++) {
+        if (x + width[i] > 30) break;
+        x += width[i] + 10;
+    }
+    return i - first;
+}
+
 static int fails, total;
 #define CHECK(c) do { total++; if (!(c)) { fails++; printf("FAIL %s:%d %s\n", __FILE__, __LINE__, #c); } } while (0)
 
@@ -43,6 +59,20 @@ int main(void) {
         CHECK(b.n >= 1 && b.n <= 32 && b.x0 >= 0 && ui_box_x(&b, last) + b.pitch <= 320 && b.y0 >= 0 && ui_box_y(&b, b.n - 1) + 24 * b.s < 59);
         CHECK(ui_box_cursor(&b, b.n, 0) + 2 <= 320 && ui_box_cursor(&b, b.n + 5, 0) == ui_box_cursor(&b, b.n, 0));
     }
+
+    /* candidate paging: whole pages, last page may be short, both arrows wrap */
+    size_t (*const pg)(size_t, size_t, int, UiCandFit, void *) = ui_cand_page;
+    CHECK(pg(0, 0, 1, fit_all, NULL) == 0 && pg(0, 0, -1, fit_all, NULL) == 0);
+    CHECK(pg(0, 10, 1, fit_4, NULL) == 4 && pg(4, 10, 1, fit_4, NULL) == 8 && pg(8, 10, 1, fit_4, NULL) == 0);
+    CHECK(pg(0, 10, -1, fit_4, NULL) == 8 && pg(8, 10, -1, fit_4, NULL) == 4 && pg(4, 10, -1, fit_4, NULL) == 0);
+    CHECK(pg(0, 3, 1, fit_all, NULL) == 0 && pg(0, 3, -1, fit_all, NULL) == 0);
+    CHECK(pg(4, 10, 0, fit_4, NULL) == 4);
+    CHECK(pg(0, 3, 1, fit_none, NULL) == 1 && pg(1, 3, -1, fit_none, NULL) == 0);
+    CHECK(pg(2, 3, 1, fit_none, NULL) == 0 && pg(0, 3, -1, fit_none, NULL) == 2);
+    CHECK(pg(0, 10, 1, fit_var, NULL) == 2 && pg(2, 10, 1, fit_var, NULL) == 4);
+    CHECK(pg(4, 10, 1, fit_var, NULL) == 7 && pg(7, 10, 1, fit_var, NULL) == 0);
+    CHECK(pg(0, 10, -1, fit_var, NULL) == 7 && pg(7, 10, -1, fit_var, NULL) == 4);
+    CHECK(pg(4, 10, -1, fit_var, NULL) == 2 && pg(2, 10, -1, fit_var, NULL) == 0);
 
     printf("uilogic: %d/%d ok\n", total - fails, total);
     return fails != 0;
