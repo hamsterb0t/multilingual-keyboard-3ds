@@ -53,4 +53,12 @@ static inline float ui_box_cursor(const UiBoxes *b, int at, float reading_w) {
     return at >= b->n ? ui_box_x(b, b->n - 1) + b->pitch - 2 : ui_box_x(b, at);
 }
 
+/* SwkbdState.button_text[] / button_submits_text[] are indexed by SwkbdButton (0 = left, 1 = middle, 2 = right/confirm),
+ * not 0..nbuttons-1: a 1-button dialog uses slot 2 and a 2-button dialog uses slots 0 and 2. */
+static inline int ui_button_slot(int nbuttons, int b) {
+    if (nbuttons <= 1) return 2;
+    if (nbuttons == 2) return b == 0 ? 0 : 2;
+    return b < 0 ? 0 : b > 2 ? 2 : b;
+}
+
 #endif
