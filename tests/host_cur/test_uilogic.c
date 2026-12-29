@@ -44,6 +44,11 @@ int main(void) {
         CHECK(ui_box_cursor(&b, b.n, 0) + 2 <= 320 && ui_box_cursor(&b, b.n + 5, 0) == ui_box_cursor(&b, b.n, 0));
     }
 
+    /* SwkbdState button slot mapping (0 = left, 1 = middle, 2 = right/confirm) */
+    CHECK(ui_button_slot(1, 0) == 2);
+    CHECK(ui_button_slot(2, 0) == 0 && ui_button_slot(2, 1) == 2);
+    CHECK(ui_button_slot(3, 0) == 0 && ui_button_slot(3, 1) == 1 && ui_button_slot(3, 2) == 2);
+
     printf("uilogic: %d/%d ok\n", total - fails, total);
     return fails != 0;
 }

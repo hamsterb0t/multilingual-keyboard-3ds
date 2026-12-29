@@ -388,9 +388,9 @@ typedef struct {
 #define KO_N "1234567890-ㅂㅈㄷㄱㅅㅛㅕㅑㅐㅔㅁㄴㅇㄹㅎㅗㅓㅏㅣ:'`ㅋㅌㅊㅍㅠㅜㅡ,./=@"
 #define KO_C "1234567890-ㅃㅉㄸㄲㅆㅛㅕㅑㅒㅖㅁㄴㅇㄹㅎㅗㅓㅏㅣ:'`ㅋㅌㅊㅍㅠㅜㅡ,./=@"
 #define KO_S "!@#$%^&*()_ㅃㅉㄸㄲㅆㅛㅕㅑㅒㅖㅁㄴㅇㄹㅎㅗㅓㅏㅣ;\"~ㅋㅌㅊㅍㅠㅜㅡ<>?+|"
-#define RU_N "1234567890-йцукенгшщзфывапролджэёячсмитьбю.="
-#define RU_C "1234567890-ЙЦУКЕНГШЩЗФЫВАПРОЛДЖЭЁЯЧСМИТЬБЮ.="
-#define RU_S "!\"№;%:?*()_ЙЦУКЕНГШЩЗФЫВАПРОЛДЖЭЁЯЧСМИТЬБЮ,+"
+#define RU_N "1234567890ёйцукенгшщзфывапролджхъячсмитьбюэ,."
+#define RU_C "1234567890ЁЙЦУКЕНГШЩЗФЫВАПРОЛДЖХЪЯЧСМИТЬБЮЭ,."
+#define RU_S "!\"№;%:?*()ЁЙЦУКЕНГШЩЗФЫВАПРОЛДЖХЪЯЧСМИТЬБЮЭ-+"
 #define ZY_N "ㄅㄉˇˋㄓˊ˙ㄚㄞㄢㄦㄆㄊㄍㄐㄔㄗㄧㄛㄟㄣㄇㄋㄎㄑㄕㄘㄨㄜㄠㄤ'`ㄈㄌㄏㄒㄖㄙㄩㄝㄡㄥ=@"
 #define CJ_N "1234567890-手田水口廿卜山戈人心日尸木火土竹十大中:'`重難金女月弓一,./=@"
 
@@ -407,7 +407,7 @@ static const IMDef IMS[IM_COUNT] = {
     [IM_ZH_PY] = {"zh_py", "拼音", KT_QWERTY, NOEXT, IME_ZH_PINYIN, {EN_N, EN_C, EN_S}, NULL, {0}},
     [IM_ZH_ZY] = {"zh_zy", "注音", KT_QWERTY, NOEXT, IME_ZH_ZHUYIN, {ZY_N, ZY_N, EN_S}, NULL, {0}},
     [IM_ZH_CJ] = {"zh_cj", "倉頡", KT_QWERTY, NOEXT, IME_ZH_CANGJIE, {CJ_N, CJ_N, EN_S}, EN_N, {0}},
-    [IM_RU] = {"ru", "Рус", KT_QWERTY, IME_LATIN, IME_LATIN, {RU_N, RU_C, RU_S}, NULL, {"qwerty_keytop_ru", "qwerty_keytop_ru_c", 0}},
+    [IM_RU] = {"ru", "Рус", KT_QWERTY, IME_LATIN, IME_LATIN, {RU_N, RU_C, RU_S}, NULL, {"qwerty_keytop_ru", "qwerty_keytop_ru_c", "qwerty_keytop_ru_s"}},
     [IM_EU] = {"eu", "Àé", KT_QWERTY, IME_LATIN, IME_LATIN_DEADKEY, {EN_N, EN_C, EN_S}, NULL, {"qwerty_keytop", "qwerty_keytop_c", "qwerty_keytop_s"}},
 };
 static ime_mode im_engine(int i) { return ext_ok() ? IMS[i].ime_ext : IMS[i].ime; }
@@ -497,9 +497,10 @@ static int font_for(u16 c) {
 }
 /* A syllable the console's font lacks (it has the 2350 of KS X 1001): the stock keyboard writes it as the part it can show and
  * the rest as a jamo, 닏 -> 니ㄷ (typing 니다 passes through it). out[] gets 1-4 units. */
+static bool has_glyph(u16 c) { return sys_has(c) || font_for(c) != F_SYS; }
 static size_t syl_split(u16 c, u16 out[4]) {
     out[0] = c;
-    if (c < 0xAC00 || c > 0xD7A3 || font_for(c) != F_SYS || sys_has(c)) return 1;
+    if (c < 0xAC00 || c > 0xD7A3 || has_glyph(c) || !has_glyph(0xAC00)) return 1;
     /* final -> first / second half as finals (ㄺ = ㄹ + ㄱ), and finals / initials as jamo */
     static const u8 T1[28] = {0, 1, 2, 1, 4, 4, 4, 7, 8, 8, 8, 8, 8, 8, 8, 8, 16, 17, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27};
     static const u8 T2[28] = {[3] = 19, [5] = 22, [6] = 27, [9] = 1, [10] = 16, [11] = 17, [12] = 19, [13] = 25, [14] = 26, [15] = 27, [18] = 19};
@@ -509,9 +510,9 @@ static size_t syl_split(u16 c, u16 out[4]) {
                                0x3148, 0x3149, 0x314A, 0x314B, 0x314C, 0x314D, 0x314E};
     int i = c - 0xAC00, l = i / 588, v = i % 588 / 28, t = i % 28;
     u16 lv = c - t;
-    if (T2[t] && sys_has(lv + T1[t])) { out[0] = lv + T1[t]; out[1] = JT[T2[t]]; return 2; }   /* 닑 -> 닐ㄱ */
+    if (T2[t] && has_glyph(lv + T1[t])) { out[0] = lv + T1[t]; out[1] = JT[T2[t]]; return 2; }   /* 닑 -> 닐ㄱ */
     size_t n = 0;
-    if (sys_has(lv)) out[n++] = lv;
+    if (has_glyph(lv)) out[n++] = lv;
     else { out[n++] = JL[l]; out[n++] = 0x314F + v; }
     if (t) out[n++] = JT[T1[t]];
     if (T2[t] && n < 4) out[n++] = JT[T2[t]];
@@ -1012,8 +1013,9 @@ static void set_texts(int nb) {
     static const char *pane[3][3] = {{"T_btn_01", 0, 0}, {"T_btn_00", "T_btn_02", 0}, {"T_btn_00", "T_btn_01", "T_btn_02"}};
     static const char *paneB[3][3] = {{"T_btnB_01", 0, 0}, {"T_btnB_00", "T_btnB_02", 0}, {"T_btnB_00", "T_btnB_01", "T_btnB_02"}};
     for (int b = 0; b < nb; b++) {
+        int slot = ui_button_slot(nb, b);
         size_t len = 0;
-        if (st.button_text[b][0]) { while (len < 16 && st.button_text[b][len]) { bt[b][len] = st.button_text[b][len]; len++; } }
+        if (st.button_text[slot][0]) { while (len < 16 && st.button_text[slot][len]) { bt[b][len] = st.button_text[slot][len]; len++; } }
         else {
             const u16 *d = M(defl[nb - 1][b], &n);
             len = n < 32 ? n : 32;
@@ -1353,8 +1355,8 @@ static void draw_boxed_text(void) {
     bool secret = st.password_mode != SWKBD_PASSWORD_NONE;
     static const u16 dot = 0x2022;
     for (size_t i = 0; i < text_len && i < (size_t)b->n; i++) {
-        size_t n = text[i] >= 0xD800 && text[i] <= 0xDBFF && i + 1 < text_len ? 2 : 1;
-        bool hide = secret && !(st.password_mode == SWKBD_PASSWORD_HIDE_DELAY && i + 1 == cursor && !pn);
+        size_t n = u16_after(text, text_len, i);
+        bool hide = secret && !(st.password_mode == SWKBD_PASSWORD_HIDE_DELAY && i + n == cursor && !pn);
         const u16 *c = hide ? &dot : &text[i];
         if (hide) n = 1;
         float w = text_cb(0, 0, fw, fh, c, n, 0, true);
@@ -1417,11 +1419,13 @@ static void draw_text_area(void) {
     int nl = 0;
     ls[nl++] = 0;
     float x = 0;
-    for (size_t i = 0; i < dn && nl < 255; i++) {
-        if (disp[i] == '\n') { ls[nl++] = i + 1; x = 0; continue; }
-        float w = text_cb(0, 0, fw, fh, &disp[i], 1, 0, true);
+    for (size_t i = 0; i < dn && nl < 255; ) {
+        if (disp[i] == '\n') { ls[nl++] = i + 1; x = 0; i++; continue; }
+        size_t step = u16_after(disp, dn, i);
+        float w = text_cb(0, 0, fw, fh, &disp[i], step, 0, true);
         if (x + w > W) { ls[nl++] = i; x = 0; }
         x += w;
+        i += step;
     }
     int cl = 0;
     for (int l = 0; l < nl; l++) if (ls[l] <= cur_at) cl = l;
@@ -1439,18 +1443,20 @@ static void draw_text_area(void) {
         float y = top0 + (l - first) * LINE_H;
         if (cur_at == a) { cx = X0; cy = y; }
         float xx = X0;
-        for (size_t i = a; i < b; i++) {
-            if (disp[i] == '\n') continue;
+        for (size_t i = a; i < b; ) {
+            if (disp[i] == '\n') { i++; continue; }
+            size_t step = u16_after(disp, b, i);
             bool inpre = i + run_len >= pre_at && i < pre_at + pn;
-            float w = text_cb(xx, y, fw, fh, &disp[i], 1, ink, false);
+            float w = text_cb(xx, y, fw, fh, &disp[i], step, ink, false);
             if (inpre) {
                 lyt_begin();
                 lyt_draw_quad(xx, y + fh - 1, xx + w, y + fh, C2D_Color32(255, 78, 25, 170));   /* stock: two rows, the lower one denser */
                 lyt_draw_quad(xx, y + fh, xx + w, y + fh + 1, C2D_Color32(255, 78, 25, 200));
                 lyt_end();
             }
-            if (i + 1 == cur_at) { cx = xx + w; cy = y; }
+            if (i + step == cur_at) { cx = xx + w; cy = y; }
             xx += w;
+            i += step;
         }
     }
     if (ui_cursor_shown(ui_tick, hint)) {
@@ -1474,7 +1480,10 @@ static float cand_x0(void) {
 static int lb_seq[IM_COUNT + 1], lb_n;
 /* button label; falls back to Latin when the console's fonts lack a glyph (e.g. hanzi on a KOR unit) */
 static size_t lang_label(int i, u16 *t, size_t cap) {
-    static const char *const alt[IM_COUNT] = {[IM_ZH_PY] = "PY", [IM_ZH_ZY] = "ZY", [IM_ZH_CJ] = "CJ", [IM_JA] = "JA", [IM_RU] = "RU"};
+    static const char *const alt[IM_COUNT] = {
+        [IM_KO] = "KO", [IM_KO_CJI] = "CJI", [IM_JA] = "JA", [IM_JA_KATA] = "KA", [IM_JA_50] = "50",
+        [IM_JA_CELL] = "JA12", [IM_ZH_PY] = "PY", [IM_ZH_ZY] = "ZY", [IM_ZH_CJ] = "CJ", [IM_RU] = "RU", [IM_EU] = "EU",
+    };
     size_t n = u8_to_u16(IMS[i].tab, t, cap);
     for (size_t k = 0; k < n; k++) {
         if (alt[i] && font_for(t[k]) == F_SYS && !sys_has(t[k])) return u8_to_u16(alt[i], t, cap);
@@ -1742,7 +1751,7 @@ static void type_direct(u16 c) {
     refresh_cands();
 }
 
-static bool button_submits(int b) { return st.button_submits_text[b] || b == nbuttons - 1; }
+static bool button_submits(int b) { return st.button_submits_text[ui_button_slot(nbuttons, b)]; }
 static void press_button(int b) {
     flush_ime();
     bool submits = button_submits(b);
@@ -1847,12 +1856,16 @@ static bool handle_key(const char *s) {
         if (!ncand && ext_ok() && ime_candidates && !cell_kata() && (ime.reading_len || ime.romaji_len)) ncand = ime_candidates(&ime, &cands);
         if (ncand && ime_cand_select) { key_snd(SND_CONVERT); ime_cand_select(&ime, &cands, 0); take_commit(); refresh_cands(); return true; }
         key_snd(SND_KEY);
-        if (im == IM_KO_CJI) { type_code(' '); build_keys(); return true; }  /* Samsung: 1st space ends the syllable */
+        if (kind == KT_CELL && im == IM_KO_CJI) { type_code(' '); build_keys(); return true; }  /* Samsung: 1st space ends the syllable */
+        if (im == IM_EU && !sym_tab && ime.dead) { type_code(' '); return true; }               /* dead key + Space = literal mark */
         bool ja = im == IM_JA || im == IM_JA_50 || im == IM_JA_CELL || im == IM_JA_KATA;
-        type_direct(ja && kind != KT_QWERTY && kind != KT_GRID ? 0x3000 : ' ');
+        type_direct(ja && !sym_tab && kind != KT_QWERTY ? 0x3000 : ' ');
         return true;
     }
-    if (!strcasecmp(s, "key_Cps")) { key_snd(caps ? SND_TOGGLE_OFF : SND_TOGGLE_ON); caps = !caps; shift = 0; build_keys(); return true; }
+    if (!strcasecmp(s, "key_Cps")) {
+        if (kind == KT_GRID && !page_has_case(page)) return true;   /* greyed on symbol pages without case */
+        key_snd(caps ? SND_TOGGLE_OFF : SND_TOGGLE_ON); caps = !caps; shift = 0; build_keys(); return true;
+    }
     if (!strcasecmp(s, "key_Sft")) { key_snd(shift ? SND_TOGGLE_OFF : SND_TOGGLE_ON); shift = !shift; build_keys(); return true; }
     if (!strcasecmp(s, "romanKey_00")) { key_snd(SND_TAB); if (im != IM_EN) set_im(IM_EN); reload(); return true; }
     if (!strcasecmp(s, "romanKey_01") || !strcasecmp(s, "romanKey_02")) { key_snd(SND_TAB); next_lang_on_key(); reload(); return true; }
@@ -1872,7 +1885,7 @@ static bool handle_key(const char *s) {
     }
     if (!strcasecmp(s, "key_Ret")) { key_snd(SND_KEY); if (ext_ok()) { imefull_key(&ime, IME_KEY_NEXT, take_commit); take_commit(); refresh_cands(); } return true; }
     if (!strncasecmp(s, "key_etc", 7)) {
-        u16 c = st.numpad_keys[s[8] == '2' ? 1 : 0];
+        u16 c = st.numpad_keys[s[7] && s[8] == '2' ? 1 : 0];
         if (c) { key_snd(SND_KEY); type_direct(c); }
         return true;
     }
@@ -2278,10 +2291,11 @@ int main(void) {
                 const char *bn = kt == KT_PHONE ? phone_pane(L_key.panes[bi].name) : L_key.panes[bi].name;
                 if (bn && kt == KT_PHONE && !strncasecmp(bn, "B_keyUSEU_L", 11))   /* a modified title has both areas over the whole column */
                     bn = tp.py < 134 ? "B_keyUSEU_L01" : "B_keyUSEU_L02";
+                if (bn && kt == KT_GRID && !page_has_case(page) && !strcasecmp(bn, "B_key_Cps")) bn = NULL;
                 snprintf(np, sizeof np, "N_%s", bn ? bn + 2 : "");
                 pressed_lyt = &L_key;
                 if (cur_kind() == KT_CELL && im == IM_KO_CJI && !strcasecmp(np, "N_key_Ret")) strcpy(np, "N_key_11");   /* wide Space */
-                pressed_pane = find_ci(&L_key, np);
+                pressed_pane = bn ? find_ci(&L_key, np) : -1;
                 if (cji_digit_key(L_key.panes[bi].name) >= 0) {   /* decided on release / after CJI_LONG_MS */
                     key_snd(SND_KEY);                              /* feedback now, not at release */
                     snprintf(lp_name, sizeof lp_name, "%s", L_key.panes[bi].name);
@@ -2344,17 +2358,14 @@ int main(void) {
             snd_up = SND_COUNT;
         }
 
-        if (st.type != SWKBD_TYPE_NUMPAD) {
-            if (down & (KEY_R | KEY_L)) snd_play(SND_TAB);
-            if (down & (KEY_R | KEY_L)) {
-                int d = down & KEY_R ? 1 : -1;
-                if (tab == TAB_PHONE) handle_key(mt_num ? "keyUSEU_L01" : "keyUSEU_L02");
-                else if (sym_tab) { page_step(d); build_keys(); }
-                else { cycle_lang(d); reload(); }
-            }
+        if (st.type != SWKBD_TYPE_NUMPAD && (down & (KEY_R | KEY_L))) {
+            int d = down & KEY_R ? 1 : -1;
+            if (tab == TAB_PHONE) handle_key(mt_num ? "keyUSEU_L01" : "keyUSEU_L02");
+            else if (sym_tab) { snd_play(SND_TAB); page_step(d); build_keys(); }
+            else { snd_play(SND_TAB); cycle_lang(d); reload(); }
         }
         if (down & (KEY_B | KEY_DLEFT | KEY_DRIGHT)) punct_i = -1;   /* the mark is gone or no longer before the cursor */
-        if (down & KEY_B) { snd_play(SND_BACKSPACE); do_backspace(); }
+        if (down & KEY_B) { snd_play(SND_BACKSPACE); do_backspace(); if (cur_kind() == KT_CELL) build_keys(); }
         if ((down & KEY_Y) && st.type != SWKBD_TYPE_NUMPAD) handle_key("key_Spc");   /* the numpad has no Space */
         if (down & (KEY_DLEFT | KEY_DRIGHT)) snd_play(SND_CURSOR);
         if (down & KEY_DLEFT) { flush_ime(); refresh_cands(); cursor -= u16_before(text, cursor); }
@@ -2363,9 +2374,9 @@ int main(void) {
         if ((down & KEY_SELECT) && nbuttons > 1) press_button(0);
 
         /* re-evaluate layout states only when something visible changed (animations are costly) */
-        static int last_sig[12] = {-9};
-        int sig[12] = {im, im_lang, caps, shift, tab | mt_num << 4, page, kt, pressed_pane, pressed_lyt == &L_btn, (int)ncand, pred_on,
-                       run_len || (ime_composing && ime_composing(&ime))};
+        static int last_sig[13] = {-9};
+        int sig[13] = {im, im_lang, caps, shift, tab | mt_num << 4, page, kt, pressed_pane, pressed_lyt == &L_btn, (int)ncand, pred_on,
+                       run_len || (ime_composing && ime_composing(&ime)), boxed ? (int)text_len : 0};
         if (relayout || memcmp(sig, last_sig, sizeof sig)) {   /* L and R in one frame: same sig, but a reloaded board */
             relayout = false;
             memcpy(last_sig, sig, sizeof sig);
