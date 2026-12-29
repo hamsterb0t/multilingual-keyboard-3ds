@@ -99,11 +99,18 @@ static bool build_from(int f, bool copy) {
     }
     if ((h & 0xFF) != 0x11) goto done;
     if (!size) size = in_u32(&in);
+    if (in.eof || !size || size > 0x2000000) goto done;
 #define PUT(v) do { ring[pos & 0xFFFF] = (v); pos++; if (!(pos & 0xFFFF) && fwrite(ring, 1, 0x10000, fo) != 0x10000) goto done; } while (0)
     while (pos < size && !in.eof) {
         int flags = in_byte(&in);
+        if (in.eof) goto done;
         for (int k = 0; k < 8 && pos < size && !in.eof; k++, flags <<= 1) {
-            if (!(flags & 0x80)) { PUT(in_byte(&in)); continue; }
+            if (!(flags & 0x80)) {
+                u8 lit = (u8)in_byte(&in);
+                if (in.eof) goto done;
+                PUT(lit);
+                continue;
+            }
             u32 b0 = in_byte(&in), b1 = in_byte(&in), len, disp;
             switch (b0 >> 4) {
             case 0: { u32 b2 = in_byte(&in); len = ((b0 & 15) << 4 | b1 >> 4) + 0x11; disp = ((b1 & 15) << 8 | b2) + 1; break; }
@@ -111,7 +118,7 @@ static bool build_from(int f, bool copy) {
                       len = ((b0 & 15) << 12 | b1 << 4 | b2 >> 4) + 0x111; disp = ((b2 & 15) << 8 | b3) + 1; break; }
             default: len = (b0 >> 4) + 1; disp = ((b0 & 15) << 8 | b1) + 1; break;
             }
-            if (disp > pos) goto done;
+            if (in.eof || disp > pos) goto done;
             while (len-- && pos < size) PUT(ring[(pos - disp) & 0xFFFF]);
         }
     }
@@ -144,7 +151,16 @@ bool xf_cached(int f) {
     fclose(fp);
     return ok;
 }
+static void xf_clear_atlas(int f);
 void xf_forget(int f) {
+    if (f < 0 || f >= XF_N) return;
+    XFont *x = &X[f];
+    if (x->fp) fclose(x->fp);
+    xfree(x->hdr);
+    xfree(x->tab);
+    free(x->rd);
+    memset(x, 0, sizeof *x);
+    xf_clear_atlas(f);
     char path[96];
     cache_path(f, path, sizeof path, false);
     remove(path);
@@ -188,7 +204,7 @@ static bool open_cache(int f, bool sd) {
     fseek(fp, 0, SEEK_SET);
     u32 tglp, sheet_off, sheet_size;
     u16 nsheets;
-    if (fread(h, 1, sizeof h, fp) != sizeof h || memcmp(h, "CFNT", 4) || *(u32 *)(h + 0x0C) != (u32)fsz) goto bad;
+    if (fsz < (long)sizeof h || fread(h, 1, sizeof h, fp) != sizeof h || memcmp(h, "CFNT", 4) || *(u32 *)(h + 0x0C) != (u32)fsz) goto bad;
     tglp = *(u32 *)(h + 0x24);
     if (tglp < 0x20 || (long)tglp > fsz - 24 || tglp & 3) goto bad;
     {
@@ -299,6 +315,9 @@ static struct { u32 key, used; u8 w, h; float kx, ky; } slot[NSLOT];   /* kx, ky
 static u32 frame_no = 1;
 
 void xf_frame(void) { frame_no++; }
+static void xf_clear_atlas(int f) {
+    for (int i = 0; i < NSLOT; i++) if ((slot[i].key >> 16) == (u32)(f + 1)) slot[i].key = 0;
+}
 
 static inline void a4_set(u8 *b, u32 i, u32 v) { b[i >> 1] = i & 1 ? (b[i >> 1] & 15) | v << 4 : (b[i >> 1] & 0xF0) | v; }
 

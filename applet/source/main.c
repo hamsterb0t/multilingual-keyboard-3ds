@@ -229,6 +229,7 @@ Result __wrap_GSPGPU_RegisterInterruptRelayQueue(Handle eventHandle, u32 flags, 
 /* ReceiveCaptureBufferInfo(0x0041,1,0): the stock keyboard reads the capture-buffer info that the caller sent with
  * SendCaptureBufferInfo right after the WAKEUP parameter (Azahar log: the only APT call the stock applet makes that we
  * did not). (UKBD_RECV_CAPINFO) */
+#ifdef UKBD_RECV_CAPINFO
 static Result apt_receive_capture_buffer_info(void *buf, u32 size, u32 *got) {
     u32 cmd[16];
     u32 *sb = getThreadStaticBuffers();
@@ -243,6 +244,7 @@ static Result apt_receive_capture_buffer_info(void *buf, u32 size, u32 *got) {
     if (R_SUCCEEDED(r) && got) *got = cmd[2];
     return r;
 }
+#endif
 /* the bit of our own kind of applet in the transition lock (NS: application, library, system, system library) */
 static void apt_unlock(APT_AppletAttr attr) { if ((attr & 7) < 4) APT_UnlockTransition(0x10u << (attr & 7)); }
 /* NS answers 0xE0A0CC08 while another transition holds the lock: ask again until it agrees, as the stock applet does */
@@ -363,8 +365,8 @@ static void open_messages(void) {
     struct dirent *e;
     while ((e = readdir(d))) {
         if (e->d_name[0] == '.') continue;
-        if (!first[0]) snprintf(first, sizeof first, "%s", e->d_name);
-        if (lang < 12 && strstr(e->d_name, KEY[lang]) && !pick[0]) snprintf(pick, sizeof pick, "%s", e->d_name);
+        if (!first[0]) snprintf(first, sizeof first, "%.63s", e->d_name);
+        if (lang < 12 && strstr(e->d_name, KEY[lang]) && !pick[0]) snprintf(pick, sizeof pick, "%.63s", e->d_name);
     }
     closedir(d);
     phone_tab_name = lang == CFG_LANGUAGE_FR ? "Tél." : lang == CFG_LANGUAGE_ES ? "Móvil" : lang == CFG_LANGUAGE_PT ? "Tel. Cel." : "Phone";
@@ -1067,9 +1069,14 @@ static void cji_layout(Layout *L) {
     L->panes[t].fh = L->panes[st_].fh;
     L->panes[ic].parent = spc;                 /* → moves into the old Space key */
 }
+/* apply animation to a named pane only when it exists (passing root = -1 to lyt_anim would affect the entire layout) */
+static void anim_pane(Layout *L, const LAnim *A, const char *name) {
+    int p = find_ci(L, name);
+    if (p >= 0) lyt_anim(L, A, p, -1);
+}
 static void cji_space_pressed(Layout *L, const LAnim *A) {   /* after the key's own animation */
     int r = find_ci(L, CJI_SPACE[2]), t = find_ci(L, "T_key_11");
-    lyt_anim(L, A, find_ci(L, "N_key_11"), -1);              /* the picture shared by the three parts */
+    anim_pane(L, A, "N_key_11");                             /* the picture shared by the three parts */
     for (int i = 0; i < 2; i++) { int p = find_ci(L, CJI_SPACE[i]); if (p >= 0 && r >= 0) memcpy(L->panes[p].vc, L->panes[r].vc, sizeof L->panes[p].vc); }
     if (t < 0) return;
     float x = L->panes[t].tx, y = L->panes[t].ty;
@@ -1140,7 +1147,7 @@ static void prepare_keytop(void) {
         lyt_set_vis(L, "P_key_BspJPicon", 0);
         lyt_set_vis(L, "T_key_BspJP", 0);
         static u16 pg[12];
-        char b[12];
+        char b[24];
         snprintf(b, sizeof b, "%d/%d", page - page_first() + 1, page_end() - page_first());
         lyt_set_text(L, "T_page", pg, u8_to_u16(b, pg, 12));
     } else if (kt == KT_PHONE) {   /* as the stock US / European board; [EN] (word prediction) stays greyed, we have none */
@@ -1197,20 +1204,20 @@ static void prepare_keytop(void) {
     bool composing = run_len || (ime_composing && ime_composing(&ime));
     if (!st.multiline && ent >= 0 && (!composing || kt == KT_PHONE)) lyt_anim(L, &A_key_in, ent, -1);
     if (kt == KT_QWERTY) {
-        lyt_anim(L, &A_key_tog, find_ci(L, im == IM_EN ? "N_romanKey_00" : "N_romanKey_01"), -1);
-        if (caps) lyt_anim(L, &A_key_tog, find_ci(L, "N_Key_Cps"), -1);
-        if (shift) lyt_anim(L, &A_key_tog, find_ci(L, "N_Key_Sft"), -1);
-    } else if (kt == KT_GRID && !page_has_case(page)) lyt_anim(L, &A_key_in, find_ci(L, "N_key_Cps"), -1); /* stock: greyed */
-    else if (kt == KT_GRID && (caps || shift)) lyt_anim(L, &A_key_tog, find_ci(L, "N_key_Cps"), -1);
+        anim_pane(L, &A_key_tog, im == IM_EN ? "N_romanKey_00" : "N_romanKey_01");
+        if (caps) anim_pane(L, &A_key_tog, "N_Key_Cps");
+        if (shift) anim_pane(L, &A_key_tog, "N_Key_Sft");
+    } else if (kt == KT_GRID && !page_has_case(page)) anim_pane(L, &A_key_in, "N_key_Cps"); /* stock: greyed */
+    else if (kt == KT_GRID && (caps || shift)) anim_pane(L, &A_key_tog, "N_key_Cps");
     else if (kt == KT_PHONE) {
-        lyt_anim(L, &A_key_tog, find_ci(L, mt_num ? "N_keyUSEU_L02" : "N_keyUSEU_L01"), -1);
-        if (caps) lyt_anim(L, &A_key_tog, find_ci(L, "N_key_Cps"), -1);
-        if (mt_num) lyt_anim(L, &A_key_in, find_ci(L, "N_key_09"), -1);
-        lyt_anim(L, &A_key_in, find_ci(L, "N_key_Dic"), -1);
-        if (!run_len) lyt_anim(L, &A_key_in, find_ci(L, "N_key_Ret"), -1);
+        anim_pane(L, &A_key_tog, mt_num ? "N_keyUSEU_L02" : "N_keyUSEU_L01");
+        if (caps) anim_pane(L, &A_key_tog, "N_key_Cps");
+        if (mt_num) anim_pane(L, &A_key_in, "N_key_09");
+        anim_pane(L, &A_key_in, "N_key_Dic");
+        if (!run_len) anim_pane(L, &A_key_in, "N_key_Ret");
     }
-    else if (kt == KT_CELL) lyt_anim(L, &A_key_tog, find_ci(L, im == IM_EN ? "N_key_L02" : "N_key_L01"), -1);
-    else if (kt == KT_50ON && shift) lyt_anim(L, &A_key_tog, find_ci(L, "N_key_hira"), -1);
+    else if (kt == KT_CELL) anim_pane(L, &A_key_tog, im == IM_EN ? "N_key_L02" : "N_key_L01");
+    else if (kt == KT_50ON && shift) anim_pane(L, &A_key_tog, "N_key_hira");
     if (pressed_lyt == L && pressed_pane >= 0) {
         anim_pressed(L, &A_key_sel, pressed_pane);
         if (kt == KT_CELL && im == IM_KO_CJI && !strcasecmp(L->panes[pressed_pane].name, "N_key_11")) cji_space_pressed(L, &A_key_sel);
@@ -1249,9 +1256,9 @@ static void prepare_common(void) {
     lyt_update(&L_mode);
     char tn[16];
     snprintf(tn, sizeof tn, "P_ktpMode_%02d", tabs4 ? tab & 3 : sym_tab);
-    lyt_anim(&L_mode, &A_mode, find_ci(&L_mode, tn), -1);
+    anim_pane(&L_mode, &A_mode, tn);
     if (tabs4 && st.type == SWKBD_TYPE_QWERTY)   /* stock: only the first tab then */
-        for (int i = 1; i < 4; i++) { snprintf(tn, sizeof tn, "P_ktpMode_%02d", i); lyt_anim(&L_mode, &A_mode_in, find_ci(&L_mode, tn), -1); }
+        for (int i = 1; i < 4; i++) { snprintf(tn, sizeof tn, "P_ktpMode_%02d", i); anim_pane(&L_mode, &A_mode_in, tn); }
     lyt_reset(&L_btn);
     if (pressed_lyt == &L_btn && pressed_pane >= 0) lyt_anim(&L_btn, &A_btn, pressed_pane, -1);
     lyt_update(&L_btn);   /* after: the pressed button also moves down by 1 px */
@@ -1269,7 +1276,7 @@ static void prepare_common(void) {
     if (have_trans) {
         lyt_reset(&L_trans);
         lyt_update(&L_trans);
-        if (!ncand) { lyt_anim(&L_trans, &A_trans_in, lyt_find(&L_trans, "P_transL"), -1); lyt_anim(&L_trans, &A_trans_in, lyt_find(&L_trans, "P_transR"), -1); }
+        if (!ncand) { anim_pane(&L_trans, &A_trans_in, "P_transL"); anim_pane(&L_trans, &A_trans_in, "P_transR"); }
         for (int i = 0; i < 12; i++) { char n[20]; snprintf(n, sizeof n, "T_transArea_%02d", i); lyt_set_vis(&L_trans, n, 0); }
         /* prediction on: the stock tab is green with a white icon (its bclan only has the orange touch
          * state, so the colours are set here: those of the lit tabs in Keytop_*_s1t0) */
@@ -1749,6 +1756,7 @@ static void press_button(int b) {
     if (submits) {
         if (!validate()) { snd_play(SND_ERROR); return; }
         int cb = (st.filter_flags & SWKBD_FILTER_CALLBACK) ? run_callback() : SWKBD_CALLBACK_OK;
+        if (cancelled) return;
         if (cb == SWKBD_CALLBACK_CONTINUE) { snd_play(SND_ERROR); return; }
         if (cb == SWKBD_CALLBACK_CLOSE) { snd_play(SND_ERROR); banned = true; return; }   /* the main loop shows its message, then closes */
     }
@@ -1899,8 +1907,10 @@ static int poll_apt_signal(void) {
         for (int t = 0; t < 36000; t++) {   /* <= 1 h, then carry on regardless */
             if (svcWaitSynchronization(sig_event, 100000000LL) != 0) continue;
             APT_Signal s2 = APTSIGNAL_NONE;
-            if (R_SUCCEEDED(APT_InquireNotification(APPID_SOFTWARE_KEYBOARD, &s2)) &&
-                (s2 == APTSIGNAL_SLEEP_WAKEUP || s2 == APTSIGNAL_SLEEP_CANCEL)) break;
+            if (R_SUCCEEDED(APT_InquireNotification(APPID_SOFTWARE_KEYBOARD, &s2))) {
+                if (s2 == APTSIGNAL_SLEEP_WAKEUP || s2 == APTSIGNAL_SLEEP_CANCEL) break;
+                if (s2 == APTSIGNAL_SHUTDOWN || s2 == APTSIGNAL_ORDERTOCLOSE) { set_result(SWKBD_POWERPRESSED); return 1; }
+            }
         }
     }
     /* system shutdown / order to close: return at once (as "power pressed") instead of being killed */
@@ -2235,8 +2245,8 @@ int main(void) {
             down = held = 0;
         }
 
-        { static int fc; ++fc;
 #ifdef UKBD_DEBUGLOG
+        { static int fc; ++fc;
           static int autoseq = -1;
           if (autoseq < 0) { FILE *af = fopen("sdmc:/ukbd_autoseq", "r"); autoseq = af != NULL; if (af) fclose(af); }
           if (autoseq && fc > 20 && (fc % 20) == 0 && fc < 20 * 14) {
@@ -2245,8 +2255,8 @@ int main(void) {
               reload();
               dbg("autoseq: now im=%d kind=%d", im, cur_kind());
           }
-#endif
         }
+#endif
         if (down & KEY_TOUCH) {
             int bi;
             dbg("touch %d,%d", tp.px, tp.py);
