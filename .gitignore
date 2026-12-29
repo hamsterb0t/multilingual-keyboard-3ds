@@ -4,6 +4,7 @@ __pycache__/
 *.elf
 *.map
 *.3dsx
+*.cia
 *.smdh
 *.lst
 *.exe

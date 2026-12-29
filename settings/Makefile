@@ -161,11 +161,23 @@ ifneq ($(ROMFS),)
 	export _3DSXFLAGS += --romfs=$(CURDIR)/$(ROMFS)
 endif
 
-.PHONY: all clean
+BANNERTOOL	:=	$(shell PATH="$(PATH):/usr/local/bin" command -v bannertool 2>/dev/null)
+MAKEROM		:=	$(shell PATH="$(PATH):/usr/local/bin" command -v makerom 2>/dev/null)
+
+.PHONY: all cia clean
 
 #---------------------------------------------------------------------------------
 all: $(BUILD) $(GFXBUILD) $(DEPSDIR) $(ROMFS_T3XFILES) $(T3XHFILES)
 	@$(MAKE) --no-print-directory -C $(BUILD) -f $(CURDIR)/Makefile
+
+cia: all
+	@test -n "$(BANNERTOOL)" || (echo "bannertool not found in PATH" >&2; exit 1)
+	@test -n "$(MAKEROM)" || (echo "makerom not found in PATH" >&2; exit 1)
+	@$(BANNERTOOL) makebanner -i $(CURDIR)/banner.png -a $(CURDIR)/banner.wav -o $(CURDIR)/$(BUILD)/banner.bnr
+	@$(BANNERTOOL) makesmdh -s "$(APP_TITLE)" -l "$(APP_DESCRIPTION)" -p "$(APP_AUTHOR)" -i $(CURDIR)/icon.png -o $(CURDIR)/$(BUILD)/icon.icn
+	@$(MAKEROM) -f cia -o $(CURDIR)/$(TARGET).cia -elf $(CURDIR)/$(TARGET).elf -rsf $(CURDIR)/app.rsf \
+		-target t -exefslogo -icon $(CURDIR)/$(BUILD)/icon.icn -banner $(CURDIR)/$(BUILD)/banner.bnr
+	@echo "built ... $(TARGET).cia"
 
 $(BUILD):
 	@mkdir -p $@
@@ -183,7 +195,7 @@ endif
 #---------------------------------------------------------------------------------
 clean:
 	@echo clean ...
-	@rm -fr $(BUILD) $(TARGET).3dsx $(OUTPUT).smdh $(TARGET).elf $(GFXBUILD)
+	@rm -fr $(BUILD) $(TARGET).3dsx $(TARGET).cia $(OUTPUT).smdh $(TARGET).elf $(GFXBUILD)
 
 #---------------------------------------------------------------------------------
 $(GFXBUILD)/%.t3x	$(BUILD)/%.h	:	%.t3s
