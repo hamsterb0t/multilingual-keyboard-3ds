@@ -143,7 +143,7 @@ void snd_init(void (*log)(const char *fmt, ...)) {
     u32 budget = SND_MAX_BYTES;
     for (int a = 0; a < SND_COUNT; a++) {
         char list[64], *save = NULL;
-        snprintf(list, sizeof list, "%s", snd_custom[a] ? snd_map[a] : SND_DEF[a].names);
+        snprintf(list, sizeof list, "%.63s", snd_custom[a] ? snd_map[a] : SND_DEF[a].names);
         for (char *t = strtok_r(list, ", ", &save); t; t = strtok_r(NULL, ", ", &save))   /* a name that fails to load falls through to the next */
             if (archive_has(&arc, t) && (act_sound[a] = (s8)load_sound(&arc, t, &budget)) >= 0) break;
         LOG("snd: %s -> %s", SND_DEF[a].action, act_sound[a] >= 0 ? sounds[act_sound[a]].stem : "-");

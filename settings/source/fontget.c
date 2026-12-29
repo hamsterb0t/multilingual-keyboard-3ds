@@ -89,7 +89,17 @@ static Result fetch(const char *path, u8 *buf, u32 cap, u32 *got, Handle sink, u
     while (!haslen || total < len) {
         u32 room = sink ? CHUNK - fill : cap - total;
         u8 *to = buf + (sink ? fill : total);
-        if (!room) { r = -2; break; }
+        if (!room) {
+            if (!sink && !haslen && want && total == want) {
+                u8 extra;
+                if (have) { r = -2; break; }
+                if (!readable(s) || (k = recv(s, &extra, 1, 0)) < 0) { r = failed(5); break; }
+                if (k > 0) r = -2;
+                break;
+            }
+            r = -2;
+            break;
+        }
         if (have) { k = (int)(have < room ? have : room); memcpy(to, end, (u32)k); end += k, have -= (u32)k; }
         else if (!readable(s) || (k = recv(s, to, room, 0)) < 0) { r = failed(5); break; }
         if (!k) { if (haslen) { errno = 0; r = failed(5); } break; }   /* closed before the end */

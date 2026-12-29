@@ -190,13 +190,13 @@ static float text_run(float x, float y, float s, u32 col, const char *str, bool 
         unsigned c;
         const char *q = utf8_next(str, &c), *e = q;
         int f = pick_font(c);
+        char run[256];
         while (*e) {
             const char *n = utf8_next(e, &c);
-            if (c != ' ' && pick_font(c) != f) break;
+            if ((size_t)(n - str) >= sizeof run || (c != ' ' && pick_font(c) != f)) break;
             e = n;
         }
-        char run[256];
-        size_t n = (size_t)(e - str) < sizeof run - 1 ? (size_t)(e - str) : sizeof run - 1;
+        size_t n = (size_t)(e - str);
         memcpy(run, str, n);
         run[n] = 0;
         C2D_Text t;
