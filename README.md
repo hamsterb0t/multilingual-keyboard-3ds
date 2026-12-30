@@ -51,12 +51,25 @@ Choosing languages in **Multilingual Keyboard Settings**:
 |---|---|---|---|
 | New 3DS, USA | 11.17.0-50U | 13.3.3 | this version: folder names in the HOME Menu, Phone tab, symbols tab |
 | Older 3DS, Korea | 11.16.0-42K | 13.5 | a slightly earlier version: folder names, System Settings, Internet Browser, Multilingual Keyboard Settings |
+| New 2DS XL, Japan | — | Luma3DS | in-game `swkbd` and suspended game + System Applet + Chinese/Japanese input (with GSP `flags=2` and `ir:rst` disabled) |
 
 The wording on the settings app's screens was revised after these tests. The new wording was checked in an emulator only.
 
-**Nothing else has been tested on a real console.** Japanese, European / Australian, Chinese and Taiwanese consoles were tried in an emulator only. Other models and other versions of the system or of Luma3DS were not tried.
+**Nothing else has been tested on a real console.** European / Australian, Chinese and Taiwanese consoles were tried in an emulator only. Other models and other versions of the system or of Luma3DS were not tried.
 
 If you try it on another console, please open an issue and say how it went.
+
+### Note on the New 3DS / New 2DS Internet Browser (`skater`)
+
+- **Old 3DS (`spider`) vs New 3DS (`skater`)**: The Old 3DS Internet Browser (`spider`) calls the system `swkbd` library applet (`0x401`), so this replacement works there. On New 3DS / New 2DS, the Internet Browser (`skater`, e.g. `0004003020008802` JPN) statically compiles its own built-in keyboard (`app::kbd::Keyboard`, `iWnn` engine, `InlineHandler`, `QwertyKeySet` / `KanaKeySet` / `MobileKeySet`) directly into `code.bin`, so normal address bar and web form inputs never launch `000400300000C002`.
+- **Reverse-engineering findings**: Disassembling the JPN `skater` `code.bin` (`3,059,712` bytes, `0x2EB000`) confirms that `skater` does contain a `sys::libApplet::Keyboard` wrapper (`Q:/snake-skater/product/src/sys/libApplet/Keyboard.cpp`, `RequestToOpen` at `0x157D3E`), but across the entire `.text` section it is only called from 3 places—all for 4-digit Parental Control / Web Filtering PIN dialogs:
+  - `0x15F57E`: `StartupFlow.cpp` (`Startup_Parental_Button_Auth`)
+  - `0x1660DC`: `FilteringFlowFirst` (`FilteringFlow_PIN`)
+  - `0x16657E`: `FilteringFlowFirst` (`FilteringFlow_PIN`)
+  There is no built-in switch or branch to route normal HTML `<input>`, `<textarea>`, omnibox, or search bar inputs to system `swkbd`.
+- **Feasibility note**:
+  - Embedding this multilingual keyboard directly into `skater` is impractical because `app::kbd::Keyboard` is tightly coupled with `iWnn`, WebKit inline editing, layout systems, and tight browser memory limits.
+  - Redirecting `skater` to the system `swkbd` (`0x401`) would require a per-region/per-version bridge IPS patch hooking `app::kbd::Keyboard::Open` into `sys::libApplet::Keyboard`, translating options to `nn::swkbd::Parameter`, and feeding returned UTF-16 text back into `InlineHandler` / `Keyboard_Submit` (which would also lose inline typing and address bar search suggestions, since `swkbd` suspends the browser while open).
 
 ## No Nintendo files inside
 

@@ -217,15 +217,31 @@ void gfxFlushBuffers(void) {}
 bool gfxIsWide(void) { return false; }
 #endif
 
-#ifdef UKBD_GSP02
-/* libctru's gspInit registers the GSP relay queue with flags 0x1; the stock keyboard
- * registers with 0x2 only. Build with EXTRA_LDFLAGS=-Wl,--wrap=GSPGPU_RegisterInterruptRelayQueue so that gspInit's call
- * goes through here and uses 0x2 from the start. */
-Result __real_GSPGPU_RegisterInterruptRelayQueue(Handle eventHandle, u32 flags, Handle *outMemHandle, u8 *threadID);
-Result __wrap_GSPGPU_RegisterInterruptRelayQueue(Handle eventHandle, u32 flags, Handle *outMemHandle, u8 *threadID) {
-    return __real_GSPGPU_RegisterInterruptRelayQueue(eventHandle, 0x2, outMemHandle, threadID);
+/* libctru's gspInit() constructs IPC 0x00130042 (GSPGPU_RegisterInterruptRelayQueue) inline with flags=1
+ * (Application class). When a game (tid=0, flags=1) is suspended and a System Applet (tid=1, flags=2) is
+ * active, registering a 3rd GSP client with flags=1 fails, causing gfxInit() to hang on VBlank0.
+ * Intercept the IPC inside gspInit() and rewrite flags=1 -> flags=2 (Applet class, matching stock swkbd). */
+static volatile bool s_in_gsp_init;
+Result __real_gspInit(void);
+Result __real_svcSendSyncRequest(Handle session);
+Result __wrap_gspInit(void) {
+    s_in_gsp_init = true;
+    Result r = __real_gspInit();
+    s_in_gsp_init = false;
+    return r;
 }
-#endif
+Result __wrap_svcSendSyncRequest(Handle session) {
+    if (s_in_gsp_init) {
+        u32 *cmdbuf = getThreadCommandBuffer();
+        if (cmdbuf[0] == 0x00130042u && cmdbuf[1] == 1u)
+            cmdbuf[1] = 2u;
+    }
+    return __real_svcSendSyncRequest(session);
+}
+/* libctru's hidInit() calls weak hidShouldUseIrrst() -> irrstInit() ("ir:rst") on New 3DS/2DS.
+ * ir:rst has a small session limit (already filled by HOME Menu + suspended game + System Applet),
+ * causing srvGetServiceHandle("ir:rst") to block forever under Luma3DS. Stock swkbd never uses ir:rst. */
+bool hidShouldUseIrrst(void) { return false; }
 /* ReceiveCaptureBufferInfo(0x0041,1,0): the stock keyboard reads the capture-buffer info that the caller sent with
  * SendCaptureBufferInfo right after the WAKEUP parameter (Azahar log: the only APT call the stock applet makes that we
  * did not). (UKBD_RECV_CAPINFO) */

@@ -55,7 +55,7 @@ CFLAGS	+=	$(INCLUDE) -D__3DS__ $(EXTRA_CFLAGS)
 CXXFLAGS	:= $(CFLAGS) -fno-rtti -fno-exceptions -std=gnu++11
 
 ASFLAGS	:=	-g $(ARCH)
-LDFLAGS	=	-specs=3dsx.specs -g $(ARCH) -Wl,-Map,$(notdir $*.map) -Wl,--wrap=__system_allocateHeaps,--wrap=linearAlloc,--wrap=C3D_SetBufInfo $(EXTRA_LDFLAGS)
+LDFLAGS	=	-specs=3dsx.specs -g $(ARCH) -Wl,-Map,$(notdir $*.map) -Wl,--wrap=__system_allocateHeaps,--wrap=linearAlloc,--wrap=C3D_SetBufInfo,--wrap=gspInit,--wrap=svcSendSyncRequest $(EXTRA_LDFLAGS)
 
 LIBS	:= -lcitro2d -lcitro3d -lctru -lm
 
